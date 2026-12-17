@@ -1,0 +1,273 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CineVault</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <!-- Custom Styles -->
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body class="min-h-screen bg-[#0b0b0d] text-[#f4f4f5]">
+
+  <!-- ==================== NAVIGATION BAR ==================== -->
+  <header class="sticky top-0 z-40 bg-[#0b0b0d]/95 backdrop-blur-sm border-b border-[#222226]">
+    <div class="max-w-[1380px] mx-auto px-4 sm:px-6 lg:px-8 h-14 flex items-center justify-between gap-4">
+      <div class="flex items-center gap-6 lg:gap-8 min-w-0">
+        <a href="#" id="brandLink" class="text-[15px] font-bold tracking-[0.16em] uppercase text-[#f4f4f5] shrink-0">
+          CineVault
+        </a>
+
+        <nav class="hidden md:flex items-center gap-5" id="desktopNav">
+          <button data-tab="home" class="nav-tab text-[13px] font-medium text-[#f4f4f5] cursor-pointer">Home</button>
+          <button data-tab="movies" class="nav-tab text-[13px] font-medium text-[#8e8e93] hover:text-[#f4f4f5] transition cursor-pointer">Movies</button>
+          <button data-tab="series" class="nav-tab text-[13px] font-medium text-[#8e8e93] hover:text-[#f4f4f5] transition cursor-pointer">Series</button>
+          <button data-tab="classics" class="nav-tab text-[13px] font-medium text-[#8e8e93] hover:text-[#f4f4f5] transition cursor-pointer">Free Classics</button>
+          <button data-tab="watchlist" class="nav-tab text-[13px] font-medium text-[#8e8e93] hover:text-[#f4f4f5] transition cursor-pointer inline-flex items-center gap-1.5">
+            <span>Watchlist</span>
+            <span id="watchlistCountDesktop" class="text-[11px] text-[#8e8e93] tabular-nums">(0)</span>
+          </button>
+        </nav>
+      </div>
+
+      <div class="flex items-center gap-2.5 flex-1 md:flex-none justify-end max-w-sm">
+        <div class="relative flex-1 md:w-52 lg:w-60">
+          <svg class="w-3.5 h-3.5 text-[#8e8e93] absolute left-2.5 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35M10.5 18a7.5 7.5 0 1 1 0-15 7.5 7.5 0 0 1 0 15z"/>
+          </svg>
+          <input
+            id="searchInput"
+            type="text"
+            placeholder="Search titles..."
+            class="w-full pl-8 pr-3 py-1.5 text-[13px] rounded-[3px] bg-[#121216] border border-[#222226] text-[#f4f4f5] placeholder-[#6b6b73] focus:outline-none focus:border-[#52525b] transition"
+          />
+        </div>
+        <button
+          id="openAddModalBtn"
+          class="btn-secondary shrink-0 px-3 py-1.5 text-[12px] cursor-pointer"
+        >
+          + Add URL
+        </button>
+      </div>
+    </div>
+
+    <div class="md:hidden flex items-center gap-4 overflow-x-auto no-scrollbar px-4 h-10 border-t border-[#18181c]" id="mobileNav">
+      <button data-tab="home" class="nav-tab shrink-0 text-[12px] font-medium text-[#f4f4f5]">Home</button>
+      <button data-tab="movies" class="nav-tab shrink-0 text-[12px] font-medium text-[#8e8e93]">Movies</button>
+      <button data-tab="series" class="nav-tab shrink-0 text-[12px] font-medium text-[#8e8e93]">Series</button>
+      <button data-tab="classics" class="nav-tab shrink-0 text-[12px] font-medium text-[#8e8e93]">Free Classics</button>
+      <button data-tab="watchlist" class="nav-tab shrink-0 text-[12px] font-medium text-[#8e8e93]">
+        Watchlist <span id="watchlistCountMobile" class="tabular-nums">(0)</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- ==================== HERO BANNER ==================== -->
+  <section id="heroSection" class="border-b border-[#222226] bg-[#0d0d10]">
+    <div class="max-w-[1380px] mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-12 grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-center">
+      <div class="lg:col-span-5 space-y-4">
+        <div class="flex items-center gap-2.5 text-[11px] uppercase tracking-[0.12em] text-[#8e8e93] font-medium">
+          <span>Featured Film</span>
+          <span class="text-[#3f3f46]">/</span>
+          <span>2024</span>
+          <span class="text-[#3f3f46]">/</span>
+          <span>166 min</span>
+        </div>
+
+        <h1 class="text-3xl sm:text-5xl font-bold tracking-tight text-[#f4f4f5] leading-[1.08]">
+          Dune: Part Two
+        </h1>
+
+        <p class="text-[14px] sm:text-[15px] text-[#a1a1aa] leading-relaxed max-w-lg">
+          Paul Atreides unites with Chani and the Fremen while on a warpath of revenge against the conspirators who destroyed his family.
+        </p>
+
+        <div class="text-[12px] text-[#8e8e93] space-y-1 pt-1">
+          <p><span class="text-[#d4d4d8]">Director:</span> Denis Villeneuve</p>
+          <p><span class="text-[#d4d4d8]">Cast:</span> Timothée Chalamet, Zendaya, Rebecca Ferguson, Javier Bardem</p>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-2.5 pt-3">
+          <button id="heroTrailerBtn" class="btn-primary px-5 py-2.5 text-[13px] cursor-pointer inline-flex items-center gap-2">
+            <svg class="w-3.5 h-3.5 fill-current" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
+            Watch Trailer
+          </button>
+          <button id="heroWatchlistBtn" class="btn-secondary px-4 py-2.5 text-[13px] cursor-pointer">
+            + Watchlist
+          </button>
+        </div>
+      </div>
+
+      <div class="lg:col-span-7">
+        <div class="relative w-full aspect-video bg-black border border-[#222226] rounded-[3px] overflow-hidden">
+          <iframe
+            src="https://www.youtube.com/embed/yu06bU0X8ug?rel=0&modestbranding=1"
+            title="Dune: Part Two Official Trailer"
+            class="w-full h-full border-0"
+            allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+            allowfullscreen
+          ></iframe>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== MAIN CONTENT ==================== -->
+  <main class="max-w-[1380px] mx-auto px-4 sm:px-6 lg:px-8 py-10 space-y-12">
+
+    <section id="filteredSection" class="hidden">
+      <div class="flex items-baseline justify-between border-b border-[#222226] pb-3 mb-6">
+        <h2 id="filteredHeading" class="text-[18px] font-semibold tracking-tight text-[#f4f4f5]">Results</h2>
+        <button id="resetFilterBtn" class="text-[12px] text-[#8e8e93] hover:text-[#f4f4f5] cursor-pointer">Reset</button>
+      </div>
+      <div id="filteredGrid" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-4 sm:gap-5"></div>
+      <div id="emptyState" class="hidden py-16 text-center border border-[#222226] rounded-[3px] bg-[#121216]">
+        <p class="text-[14px] text-[#f4f4f5] font-medium">No titles found</p>
+        <p class="text-[12px] text-[#8e8e93] mt-1">Adjust your search or add a custom MP4 / YouTube URL.</p>
+      </div>
+    </section>
+
+    <section id="sectionMovies" class="catalog-section">
+      <div class="flex items-baseline justify-between border-b border-[#222226] pb-3 mb-5">
+        <h2 class="text-[16px] font-semibold tracking-tight text-[#f4f4f5]">Movies</h2>
+        <span class="text-[12px] text-[#8e8e93]">Official Trailers &amp; Where to Watch</span>
+      </div>
+      <div id="moviesGrid" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-4 sm:gap-5"></div>
+    </section>
+
+    <section id="sectionSeries" class="catalog-section">
+      <div class="flex items-baseline justify-between border-b border-[#222226] pb-3 mb-5">
+        <h2 class="text-[16px] font-semibold tracking-tight text-[#f4f4f5]">Series</h2>
+        <span class="text-[12px] text-[#8e8e93]">Official Trailers &amp; Where to Watch</span>
+      </div>
+      <div id="seriesGrid" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-4 sm:gap-5"></div>
+    </section>
+
+    <section id="sectionClassics" class="catalog-section">
+      <div class="flex items-baseline justify-between border-b border-[#222226] pb-3 mb-5">
+        <h2 class="text-[16px] font-semibold tracking-tight text-[#f4f4f5]">Free Full-Length Classics &amp; Archive</h2>
+        <span class="text-[12px] text-[#8e8e93]">Direct MP4, YouTube &amp; Internet Archive Embeds</span>
+      </div>
+      <div id="classicsGrid" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-4 sm:gap-5"></div>
+    </section>
+
+    <section id="sectionCustom" class="catalog-section hidden">
+      <div class="flex items-baseline justify-between border-b border-[#222226] pb-3 mb-5">
+        <h2 class="text-[16px] font-semibold tracking-tight text-[#f4f4f5]">Added URLs</h2>
+        <span class="text-[12px] text-[#8e8e93]">Saved in localStorage</span>
+      </div>
+      <div id="customGrid" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-4 sm:gap-5"></div>
+    </section>
+
+  </main>
+
+  <!-- ==================== FOOTER ==================== -->
+  <footer class="border-t border-[#222226] mt-16 py-8 px-4 sm:px-6 lg:px-8">
+    <div class="max-w-[1380px] mx-auto flex flex-col sm:flex-row items-center justify-between gap-3 text-[12px] text-[#8e8e93]">
+      <span class="font-medium text-[#d4d4d8]">CineVault</span>
+      <p>Trailers via YouTube. Public-domain &amp; open-source films via MP4 and Internet Archive. Watchlist stored locally.</p>
+    </div>
+  </footer>
+
+  <!-- ==================== DETAIL & PLAYER MODAL ==================== -->
+  <div id="playerModal" class="fixed inset-0 z-50 hidden items-center justify-center p-3 sm:p-6 bg-black/85">
+    <div class="modal-fade relative w-full max-w-4xl bg-[#121216] border border-[#222226] rounded-[4px] overflow-hidden max-h-[92vh] flex flex-col">
+      <div class="flex items-center justify-between px-4 py-3 border-b border-[#222226] bg-[#0e0e12]">
+        <div class="flex items-center gap-2.5 text-[11px] uppercase tracking-[0.12em] text-[#8e8e93]">
+          <span id="modalType"></span>
+          <span class="text-[#3f3f46]">/</span>
+          <span id="modalYear"></span>
+          <span class="text-[#3f3f46]">/</span>
+          <span id="modalRuntime"></span>
+        </div>
+        <button id="closePlayerBtn" aria-label="Close" class="text-[#8e8e93] hover:text-[#f4f4f5] text-[18px] leading-none px-1 cursor-pointer">&times;</button>
+      </div>
+
+      <div id="mediaContainer" class="relative w-full aspect-video bg-black shrink-0"></div>
+
+      <div class="p-5 sm:p-6 overflow-y-auto space-y-4">
+        <div class="flex flex-col sm:flex-row sm:items-start justify-between gap-4">
+          <div>
+            <h3 id="modalTitle" class="text-xl sm:text-2xl font-bold tracking-tight text-[#f4f4f5]"></h3>
+            <p id="modalRating" class="text-[12px] text-[#8e8e93] mt-1"></p>
+          </div>
+          <div class="flex items-center gap-2 shrink-0">
+            <button id="modalWatchlistBtn" class="btn-secondary px-3.5 py-2 text-[12px] cursor-pointer"></button>
+            <button id="modalDeleteBtn" class="hidden px-3 py-2 text-[12px] border border-[#3f1d1d] bg-[#1a1010] text-[#f87171] hover:border-[#7f1d1d] rounded-[3px] cursor-pointer">Delete</button>
+          </div>
+        </div>
+
+        <p id="modalSynopsis" class="text-[14px] text-[#d4d4d8] leading-relaxed"></p>
+
+        <div class="text-[13px] text-[#8e8e93] space-y-1 pt-2 border-t border-[#222226]">
+          <p><span class="text-[#d4d4d8] font-medium">Director / Creator:</span> <span id="modalDirector"></span></p>
+          <p><span class="text-[#d4d4d8] font-medium">Cast:</span> <span id="modalCast"></span></p>
+        </div>
+
+        <div id="modalWhereWrap" class="hidden pt-2 border-t border-[#222226]">
+          <p class="text-[11px] uppercase tracking-[0.12em] text-[#8e8e93] mb-2.5">Where to Watch</p>
+          <div id="modalWhereLinks" class="flex flex-wrap gap-2"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== ADD URL MODAL ==================== -->
+  <div id="addModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/85">
+    <div class="modal-fade relative w-full max-w-md bg-[#121216] border border-[#222226] rounded-[4px] overflow-hidden">
+      <div class="flex items-center justify-between px-5 py-3.5 border-b border-[#222226]">
+        <h3 class="text-[14px] font-semibold text-[#f4f4f5]">Add Direct MP4 or YouTube URL</h3>
+        <button id="closeAddModalBtn" aria-label="Close" class="text-[#8e8e93] hover:text-[#f4f4f5] text-[18px] leading-none cursor-pointer">&times;</button>
+      </div>
+
+      <form id="addUrlForm" class="p-5 space-y-4">
+        <div>
+          <label for="inputTitle" class="block text-[12px] text-[#8e8e93] mb-1.5">Title</label>
+          <input id="inputTitle" required type="text" placeholder="e.g., Solaris (1972)" class="w-full px-3 py-2 text-[13px] rounded-[3px] bg-[#0b0b0d] border border-[#222226] text-[#f4f4f5] focus:outline-none focus:border-[#52525b]" />
+        </div>
+
+        <div>
+          <label for="inputUrl" class="block text-[12px] text-[#8e8e93] mb-1.5">MP4 or YouTube URL</label>
+          <input id="inputUrl" required type="url" placeholder="https://example.com/film.mp4 or youtu.be/..." class="w-full px-3 py-2 text-[13px] rounded-[3px] bg-[#0b0b0d] border border-[#222226] text-[#f4f4f5] focus:outline-none focus:border-[#52525b]" />
+        </div>
+
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label for="inputType" class="block text-[12px] text-[#8e8e93] mb-1.5">Type</label>
+            <select id="inputType" class="w-full px-3 py-2 text-[13px] rounded-[3px] bg-[#0b0b0d] border border-[#222226] text-[#f4f4f5] focus:outline-none focus:border-[#52525b]">
+              <option value="Movie">Movie</option>
+              <option value="Series">Series</option>
+              <option value="Free Classic">Free Classic</option>
+            </select>
+          </div>
+          <div>
+            <label for="inputYear" class="block text-[12px] text-[#8e8e93] mb-1.5">Year</label>
+            <input id="inputYear" type="number" value="2026" min="1895" max="2035" class="w-full px-3 py-2 text-[13px] rounded-[3px] bg-[#0b0b0d] border border-[#222226] text-[#f4f4f5] focus:outline-none focus:border-[#52525b]" />
+          </div>
+        </div>
+
+        <div>
+          <label for="inputSynopsis" class="block text-[12px] text-[#8e8e93] mb-1.5">Synopsis (optional)</label>
+          <textarea id="inputSynopsis" rows="2" class="w-full px-3 py-2 text-[13px] rounded-[3px] bg-[#0b0b0d] border border-[#222226] text-[#f4f4f5] focus:outline-none focus:border-[#52525b]"></textarea>
+        </div>
+
+        <div class="flex items-center justify-end gap-2 pt-2">
+          <button type="button" id="cancelAddBtn" class="btn-secondary px-4 py-2 text-[12px] cursor-pointer">Cancel</button>
+          <button type="submit" class="btn-primary px-4 py-2 text-[12px] cursor-pointer">Save to Library</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div id="toast" class="fixed bottom-5 right-5 z-50 hidden px-3.5 py-2 text-[12px] font-medium bg-[#18181c] border border-[#2e2e36] text-[#f4f4f5] rounded-[3px]"></div>
+
+  <!-- Scripts (order matters: catalog loads before app) -->
+  <script src="catalog.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
