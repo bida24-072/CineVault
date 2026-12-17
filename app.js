@@ -1,10 +1,12 @@
 const WATCHLIST_KEY = 'cinevault_watchlist_v2';
 const CUSTOM_KEY = 'cinevault_custom_v2';
+const CLASSIC_GENRES = ['All', 'Horror', 'Sci-Fi', 'Comedy', 'Classic TV', 'Animation'];
 
 // State
 let watchlist = JSON.parse(localStorage.getItem(WATCHLIST_KEY) || '[]');
 let customItems = JSON.parse(localStorage.getItem(CUSTOM_KEY) || '[]');
 let activeTab = 'home';
+let activeGenre = 'All';
 let searchQuery = '';
 let activeItemId = null;
 
@@ -14,6 +16,7 @@ const heroTrailerBtn = document.getElementById('heroTrailerBtn');
 const heroWatchlistBtn = document.getElementById('heroWatchlistBtn');
 const filteredSection = document.getElementById('filteredSection');
 const filteredHeading = document.getElementById('filteredHeading');
+const genreFilters = document.getElementById('genreFilters');
 const filteredGrid = document.getElementById('filteredGrid');
 const emptyState = document.getElementById('emptyState');
 const resetFilterBtn = document.getElementById('resetFilterBtn');
@@ -128,6 +131,27 @@ function parseYouTubeId(url) {
   return match ? match[1] : null;
 }
 
+function renderGenrePills() {
+  if (!genreFilters) return;
+  genreFilters.innerHTML = '';
+  CLASSIC_GENRES.forEach(genre => {
+    const btn = document.createElement('button');
+    const isActive = activeGenre === genre;
+    btn.type = 'button';
+    btn.textContent = genre;
+    btn.className = `px-3 py-1.5 text-[12px] font-medium rounded-[3px] border transition cursor-pointer ${
+      isActive
+        ? 'bg-[#f4f4f5] text-[#0b0b0d] border-[#f4f4f5]'
+        : 'bg-[#121216] text-[#a1a1aa] border-[#222226] hover:text-[#f4f4f5] hover:border-[#52525b]'
+    }`;
+    btn.addEventListener('click', () => {
+      activeGenre = genre;
+      renderAll();
+    });
+    genreFilters.appendChild(btn);
+  });
+}
+
 function createPosterCard(item) {
   const card = document.createElement('article');
   card.className = 'poster-card flex flex-col cursor-pointer overflow-hidden group';
@@ -233,8 +257,22 @@ function renderAll() {
     let matches = allItems;
     if (activeTab === 'movies') matches = allItems.filter(i => i.section === 'movies' || i.type === 'Movie');
     if (activeTab === 'series') matches = allItems.filter(i => i.section === 'series' || i.type === 'Series');
-    if (activeTab === 'classics') matches = allItems.filter(i => i.section === 'classics' || i.type === 'Free Classic');
     if (activeTab === 'watchlist') matches = allItems.filter(i => isInWatchlist(i.id));
+
+    if (activeTab === 'classics') {
+      matches = allItems.filter(i => i.section === 'classics' || i.type === 'Free Classic');
+      if (genreFilters) {
+        genreFilters.classList.remove('hidden');
+        genreFilters.classList.add('flex');
+        renderGenrePills();
+      }
+      if (activeGenre !== 'All') {
+        matches = matches.filter(i => (i.genre || '') === activeGenre);
+      }
+    } else if (genreFilters) {
+      genreFilters.classList.add('hidden');
+      genreFilters.classList.remove('flex');
+    }
 
     if (q) {
       matches = matches.filter(i =>
@@ -267,6 +305,10 @@ function renderAll() {
     }
   } else {
     filteredSection.classList.add('hidden');
+    if (genreFilters) {
+      genreFilters.classList.add('hidden');
+      genreFilters.classList.remove('flex');
+    }
     heroSection.classList.remove('hidden');
     sectionMovies.classList.remove('hidden');
     sectionSeries.classList.remove('hidden');
@@ -381,6 +423,7 @@ function closeAddModal() {
 document.querySelectorAll('.nav-tab').forEach(btn => {
   btn.addEventListener('click', () => {
     activeTab = btn.dataset.tab;
+    activeGenre = 'All';
     renderAll();
     window.scrollTo({ top: 0, behavior: 'smooth' });
   });
@@ -389,6 +432,7 @@ document.querySelectorAll('.nav-tab').forEach(btn => {
 brandLink.addEventListener('click', (e) => {
   e.preventDefault();
   activeTab = 'home';
+  activeGenre = 'All';
   searchQuery = '';
   searchInput.value = '';
   renderAll();
@@ -402,6 +446,7 @@ searchInput.addEventListener('input', (e) => {
 
 resetFilterBtn.addEventListener('click', () => {
   activeTab = 'home';
+  activeGenre = 'All';
   searchQuery = '';
   searchInput.value = '';
   renderAll();
