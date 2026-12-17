@@ -4,13 +4,10 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>CineVault</title>
-  <!-- Tailwind CSS -->
   <script src="https://cdn.tailwindcss.com"></script>
-  <!-- Google Fonts: Inter -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
-  <!-- Custom Styles -->
   <link rel="stylesheet" href="styles.css" />
 </head>
 <body class="min-h-screen bg-[#0b0b0d] text-[#f4f4f5]">
@@ -24,11 +21,11 @@
         </a>
 
         <nav class="hidden md:flex items-center gap-5" id="desktopNav">
-          <button data-tab="home" class="nav-tab text-[13px] font-medium text-[#f4f4f5] cursor-pointer">Home</button>
-          <button data-tab="movies" class="nav-tab text-[13px] font-medium text-[#8e8e93] hover:text-[#f4f4f5] transition cursor-pointer">Movies</button>
-          <button data-tab="series" class="nav-tab text-[13px] font-medium text-[#8e8e93] hover:text-[#f4f4f5] transition cursor-pointer">Series</button>
-          <button data-tab="classics" class="nav-tab text-[13px] font-medium text-[#8e8e93] hover:text-[#f4f4f5] transition cursor-pointer">Free Classics</button>
-          <button data-tab="watchlist" class="nav-tab text-[13px] font-medium text-[#8e8e93] hover:text-[#f4f4f5] transition cursor-pointer inline-flex items-center gap-1.5">
+          <button type="button" data-tab="home" class="nav-tab text-[13px] font-medium text-[#f4f4f5] cursor-pointer">Home</button>
+          <button type="button" data-tab="movies" class="nav-tab text-[13px] font-medium text-[#8e8e93] hover:text-[#f4f4f5] transition cursor-pointer">Movies</button>
+          <button type="button" data-tab="series" class="nav-tab text-[13px] font-medium text-[#8e8e93] hover:text-[#f4f4f5] transition cursor-pointer">Series</button>
+          <button type="button" data-tab="classics" class="nav-tab text-[13px] font-medium text-[#8e8e93] hover:text-[#f4f4f5] transition cursor-pointer">Free Classics</button>
+          <button type="button" data-tab="watchlist" class="nav-tab text-[13px] font-medium text-[#8e8e93] hover:text-[#f4f4f5] transition cursor-pointer inline-flex items-center gap-1.5">
             <span>Watchlist</span>
             <span id="watchlistCountDesktop" class="text-[11px] text-[#8e8e93] tabular-nums">(0)</span>
           </button>
@@ -48,6 +45,7 @@
           />
         </div>
         <button
+          type="button"
           id="openAddModalBtn"
           class="btn-secondary shrink-0 px-3 py-1.5 text-[12px] cursor-pointer"
         >
@@ -57,11 +55,11 @@
     </div>
 
     <div class="md:hidden flex items-center gap-4 overflow-x-auto no-scrollbar px-4 h-10 border-t border-[#18181c]" id="mobileNav">
-      <button data-tab="home" class="nav-tab shrink-0 text-[12px] font-medium text-[#f4f4f5]">Home</button>
-      <button data-tab="movies" class="nav-tab shrink-0 text-[12px] font-medium text-[#8e8e93]">Movies</button>
-      <button data-tab="series" class="nav-tab shrink-0 text-[12px] font-medium text-[#8e8e93]">Series</button>
-      <button data-tab="classics" class="nav-tab shrink-0 text-[12px] font-medium text-[#8e8e93]">Free Classics</button>
-      <button data-tab="watchlist" class="nav-tab shrink-0 text-[12px] font-medium text-[#8e8e93]">
+      <button type="button" data-tab="home" class="nav-tab shrink-0 text-[12px] font-medium text-[#f4f4f5]">Home</button>
+      <button type="button" data-tab="movies" class="nav-tab shrink-0 text-[12px] font-medium text-[#8e8e93]">Movies</button>
+      <button type="button" data-tab="series" class="nav-tab shrink-0 text-[12px] font-medium text-[#8e8e93]">Series</button>
+      <button type="button" data-tab="classics" class="nav-tab shrink-0 text-[12px] font-medium text-[#8e8e93]">Free Classics</button>
+      <button type="button" data-tab="watchlist" class="nav-tab shrink-0 text-[12px] font-medium text-[#8e8e93]">
         Watchlist <span id="watchlistCountMobile" class="tabular-nums">(0)</span>
       </button>
     </div>
@@ -93,11 +91,11 @@
         </div>
 
         <div class="flex flex-wrap items-center gap-2.5 pt-3">
-          <button id="heroTrailerBtn" class="btn-primary px-5 py-2.5 text-[13px] cursor-pointer inline-flex items-center gap-2">
+          <button type="button" id="heroTrailerBtn" class="btn-primary px-5 py-2.5 text-[13px] cursor-pointer inline-flex items-center gap-2">
             <svg class="w-3.5 h-3.5 fill-current" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
             Watch Trailer
           </button>
-          <button id="heroWatchlistBtn" class="btn-secondary px-4 py-2.5 text-[13px] cursor-pointer">
+          <button type="button" id="heroWatchlistBtn" class="btn-secondary px-4 py-2.5 text-[13px] cursor-pointer">
             + Watchlist
           </button>
         </div>
@@ -121,15 +119,26 @@
   <main class="max-w-[1380px] mx-auto px-4 sm:px-6 lg:px-8 py-10 space-y-12">
 
     <section id="filteredSection" class="hidden">
-      <div class="flex items-baseline justify-between border-b border-[#222226] pb-3 mb-6">
+      <div class="flex items-baseline justify-between border-b border-[#222226] pb-3 mb-4">
         <h2 id="filteredHeading" class="text-[18px] font-semibold tracking-tight text-[#f4f4f5]">Results</h2>
-        <button id="resetFilterBtn" class="text-[12px] text-[#8e8e93] hover:text-[#f4f4f5] cursor-pointer">Reset</button>
+        <button type="button" id="resetFilterBtn" class="text-[12px] text-[#8e8e93] hover:text-[#f4f4f5] cursor-pointer">Reset</button>
       </div>
+
+      <div id="genreFilters" class="hidden flex-wrap items-center gap-2 mb-6"></div>
+
       <div id="filteredGrid" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-4 sm:gap-5"></div>
       <div id="emptyState" class="hidden py-16 text-center border border-[#222226] rounded-[3px] bg-[#121216]">
         <p class="text-[14px] text-[#f4f4f5] font-medium">No titles found</p>
         <p class="text-[12px] text-[#8e8e93] mt-1">Adjust your search or add a custom MP4 / YouTube URL.</p>
       </div>
+    </section>
+
+    <section id="sectionContinue" class="catalog-section hidden">
+      <div class="flex items-baseline justify-between border-b border-[#222226] pb-3 mb-5">
+        <h2 class="text-[16px] font-semibold tracking-tight text-[#f4f4f5]">Continue Watching</h2>
+        <button type="button" id="clearHistoryBtn" class="text-[12px] text-[#8e8e93] hover:text-[#f4f4f5] cursor-pointer">Clear History</button>
+      </div>
+      <div id="continueGrid" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-4 sm:gap-5"></div>
     </section>
 
     <section id="sectionMovies" class="catalog-section">
@@ -185,7 +194,7 @@
           <span class="text-[#3f3f46]">/</span>
           <span id="modalRuntime"></span>
         </div>
-        <button id="closePlayerBtn" aria-label="Close" class="text-[#8e8e93] hover:text-[#f4f4f5] text-[18px] leading-none px-1 cursor-pointer">&times;</button>
+        <button type="button" id="closePlayerBtn" aria-label="Close" class="text-[#8e8e93] hover:text-[#f4f4f5] text-[18px] leading-none px-1 cursor-pointer">&times;</button>
       </div>
 
       <div id="mediaContainer" class="relative w-full aspect-video bg-black shrink-0"></div>
@@ -197,8 +206,8 @@
             <p id="modalRating" class="text-[12px] text-[#8e8e93] mt-1"></p>
           </div>
           <div class="flex items-center gap-2 shrink-0">
-            <button id="modalWatchlistBtn" class="btn-secondary px-3.5 py-2 text-[12px] cursor-pointer"></button>
-            <button id="modalDeleteBtn" class="hidden px-3 py-2 text-[12px] border border-[#3f1d1d] bg-[#1a1010] text-[#f87171] hover:border-[#7f1d1d] rounded-[3px] cursor-pointer">Delete</button>
+            <button type="button" id="modalWatchlistBtn" class="btn-secondary px-3.5 py-2 text-[12px] cursor-pointer"></button>
+            <button type="button" id="modalDeleteBtn" class="hidden px-3 py-2 text-[12px] border border-[#3f1d1d] bg-[#1a1010] text-[#f87171] hover:border-[#7f1d1d] rounded-[3px] cursor-pointer">Delete</button>
           </div>
         </div>
 
@@ -222,7 +231,7 @@
     <div class="modal-fade relative w-full max-w-md bg-[#121216] border border-[#222226] rounded-[4px] overflow-hidden">
       <div class="flex items-center justify-between px-5 py-3.5 border-b border-[#222226]">
         <h3 class="text-[14px] font-semibold text-[#f4f4f5]">Add Direct MP4 or YouTube URL</h3>
-        <button id="closeAddModalBtn" aria-label="Close" class="text-[#8e8e93] hover:text-[#f4f4f5] text-[18px] leading-none cursor-pointer">&times;</button>
+        <button type="button" id="closeAddModalBtn" aria-label="Close" class="text-[#8e8e93] hover:text-[#f4f4f5] text-[18px] leading-none cursor-pointer">&times;</button>
       </div>
 
       <form id="addUrlForm" class="p-5 space-y-4">
@@ -266,7 +275,6 @@
 
   <div id="toast" class="fixed bottom-5 right-5 z-50 hidden px-3.5 py-2 text-[12px] font-medium bg-[#18181c] border border-[#2e2e36] text-[#f4f4f5] rounded-[3px]"></div>
 
-  <!-- Scripts (order matters: catalog loads before app) -->
   <script src="catalog.js"></script>
   <script src="app.js"></script>
 </body>
