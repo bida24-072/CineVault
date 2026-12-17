@@ -1,0 +1,1128 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CineVault</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #0b0b0d;
+      --surface: #121216;
+      --surface-hover: #1a1a20;
+      --border: #222226;
+      --text: #f4f4f5;
+      --muted: #8e8e93;
+      --accent: #f4f4f5;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html, body {
+      background-color: var(--bg);
+      color: var(--text);
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      margin: 0;
+      padding: 0;
+      overflow-x: hidden;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* Hide scrollbars on horizontal shelves */
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+
+    /* Sharp cinema hairline cards */
+    .poster-card {
+      border-radius: 3px;
+      border: 1px solid var(--border);
+      background-color: var(--surface);
+      transition: border-color 0.18s ease, transform 0.18s ease;
+    }
+    .poster-card:hover {
+      border-color: #52525b;
+      transform: translateY(-2px);
+    }
+
+    /* Subtle button style */
+    .btn-primary {
+      background-color: #f4f4f5;
+      color: #0b0b0d;
+      border-radius: 3px;
+      font-weight: 600;
+      transition: background-color 0.15s ease;
+    }
+    .btn-primary:hover {
+      background-color: #d4d4d8;
+    }
+
+    .btn-secondary {
+      background-color: transparent;
+      color: #f4f4f5;
+      border: 1px solid var(--border);
+      border-radius: 3px;
+      font-weight: 500;
+      transition: border-color 0.15s ease, background-color 0.15s ease;
+    }
+    .btn-secondary:hover {
+      border-color: #52525b;
+      background-color: #16161b;
+    }
+
+    /* Modal reveal */
+    @keyframes fadeIn {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
+    .modal-fade {
+      animation: fadeIn 0.16s ease-out forwards;
+    }
+
+    /* Line clamp utility */
+    .clamp-2 {
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+  </style>
+</head>
+<body class="min-h-screen bg-[#0b0b0d] text-[#f4f4f5]">
+
+  <!-- ==================== NAVIGATION BAR ==================== -->
+  <header class="sticky top-0 z-40 bg-[#0b0b0d]/95 backdrop-blur-sm border-b border-[#222226]">
+    <div class="max-w-[1380px] mx-auto px-4 sm:px-6 lg:px-8 h-14 flex items-center justify-between gap-4">
+      <!-- Left: Brand + Primary Nav -->
+      <div class="flex items-center gap-6 lg:gap-8 min-w-0">
+        <a href="#" id="brandLink" class="text-[15px] font-bold tracking-[0.16em] uppercase text-[#f4f4f5] shrink-0">
+          CineVault
+        </a>
+
+        <nav class="hidden md:flex items-center gap-5" id="desktopNav">
+          <button data-tab="home" class="nav-tab text-[13px] font-medium text-[#f4f4f5] cursor-pointer">Home</button>
+          <button data-tab="movies" class="nav-tab text-[13px] font-medium text-[#8e8e93] hover:text-[#f4f4f5] transition cursor-pointer">Movies</button>
+          <button data-tab="series" class="nav-tab text-[13px] font-medium text-[#8e8e93] hover:text-[#f4f4f5] transition cursor-pointer">Series</button>
+          <button data-tab="classics" class="nav-tab text-[13px] font-medium text-[#8e8e93] hover:text-[#f4f4f5] transition cursor-pointer">Free Classics</button>
+          <button data-tab="watchlist" class="nav-tab text-[13px] font-medium text-[#8e8e93] hover:text-[#f4f4f5] transition cursor-pointer inline-flex items-center gap-1.5">
+            <span>Watchlist</span>
+            <span id="watchlistCountDesktop" class="text-[11px] text-[#8e8e93] tabular-nums">(0)</span>
+          </button>
+        </nav>
+      </div>
+
+      <!-- Right: Inline Search + Add URL -->
+      <div class="flex items-center gap-2.5 flex-1 md:flex-none justify-end max-w-sm">
+        <div class="relative flex-1 md:w-52 lg:w-60">
+          <svg class="w-3.5 h-3.5 text-[#8e8e93] absolute left-2.5 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35M10.5 18a7.5 7.5 0 1 1 0-15 7.5 7.5 0 0 1 0 15z"/>
+          </svg>
+          <input
+            id="searchInput"
+            type="text"
+            placeholder="Search titles..."
+            class="w-full pl-8 pr-3 py-1.5 text-[13px] rounded-[3px] bg-[#121216] border border-[#222226] text-[#f4f4f5] placeholder-[#6b6b73] focus:outline-none focus:border-[#52525b] transition"
+          />
+        </div>
+        <button
+          id="openAddModalBtn"
+          class="btn-secondary shrink-0 px-3 py-1.5 text-[12px] cursor-pointer"
+        >
+          + Add URL
+        </button>
+      </div>
+    </div>
+
+    <!-- Mobile Navigation Row -->
+    <div class="md:hidden flex items-center gap-4 overflow-x-auto no-scrollbar px-4 h-10 border-t border-[#18181c]" id="mobileNav">
+      <button data-tab="home" class="nav-tab shrink-0 text-[12px] font-medium text-[#f4f4f5]">Home</button>
+      <button data-tab="movies" class="nav-tab shrink-0 text-[12px] font-medium text-[#8e8e93]">Movies</button>
+      <button data-tab="series" class="nav-tab shrink-0 text-[12px] font-medium text-[#8e8e93]">Series</button>
+      <button data-tab="classics" class="nav-tab shrink-0 text-[12px] font-medium text-[#8e8e93]">Free Classics</button>
+      <button data-tab="watchlist" class="nav-tab shrink-0 text-[12px] font-medium text-[#8e8e93]">
+        Watchlist <span id="watchlistCountMobile" class="tabular-nums">(0)</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- ==================== HERO BANNER ==================== -->
+  <section id="heroSection" class="border-b border-[#222226] bg-[#0d0d10]">
+    <div class="max-w-[1380px] mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-12 grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-center">
+      <!-- Hero Metadata -->
+      <div class="lg:col-span-5 space-y-4">
+        <div class="flex items-center gap-2.5 text-[11px] uppercase tracking-[0.12em] text-[#8e8e93] font-medium">
+          <span>Featured Film</span>
+          <span class="text-[#3f3f46]">/</span>
+          <span>2024</span>
+          <span class="text-[#3f3f46]">/</span>
+          <span>166 min</span>
+        </div>
+
+        <h1 class="text-3xl sm:text-5xl font-bold tracking-tight text-[#f4f4f5] leading-[1.08]">
+          Dune: Part Two
+        </h1>
+
+        <p class="text-[14px] sm:text-[15px] text-[#a1a1aa] leading-relaxed max-w-lg">
+          Paul Atreides unites with Chani and the Fremen while on a warpath of revenge against the conspirators who destroyed his family.
+        </p>
+
+        <div class="text-[12px] text-[#8e8e93] space-y-1 pt-1">
+          <p><span class="text-[#d4d4d8]">Director:</span> Denis Villeneuve</p>
+          <p><span class="text-[#d4d4d8]">Cast:</span> Timothée Chalamet, Zendaya, Rebecca Ferguson, Javier Bardem</p>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-2.5 pt-3">
+          <button id="heroTrailerBtn" class="btn-primary px-5 py-2.5 text-[13px] cursor-pointer inline-flex items-center gap-2">
+            <svg class="w-3.5 h-3.5 fill-current" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
+            Watch Trailer
+          </button>
+          <button id="heroWatchlistBtn" class="btn-secondary px-4 py-2.5 text-[13px] cursor-pointer">
+            + Watchlist
+          </button>
+        </div>
+      </div>
+
+      <!-- Hero Official YouTube Embed -->
+      <div class="lg:col-span-7">
+        <div class="relative w-full aspect-video bg-black border border-[#222226] rounded-[3px] overflow-hidden">
+          <iframe
+            src="https://www.youtube.com/embed/yu06bU0X8ug?rel=0&modestbranding=1"
+            title="Dune: Part Two Official Trailer"
+            class="w-full h-full border-0"
+            allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+            allowfullscreen
+          ></iframe>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== MAIN CONTENT ==================== -->
+  <main class="max-w-[1380px] mx-auto px-4 sm:px-6 lg:px-8 py-10 space-y-12">
+
+    <!-- Filtered / Search Grid -->
+    <section id="filteredSection" class="hidden">
+      <div class="flex items-baseline justify-between border-b border-[#222226] pb-3 mb-6">
+        <h2 id="filteredHeading" class="text-[18px] font-semibold tracking-tight text-[#f4f4f5]">Results</h2>
+        <button id="resetFilterBtn" class="text-[12px] text-[#8e8e93] hover:text-[#f4f4f5] cursor-pointer">Reset</button>
+      </div>
+      <div id="filteredGrid" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-4 sm:gap-5"></div>
+      <div id="emptyState" class="hidden py-16 text-center border border-[#222226] rounded-[3px] bg-[#121216]">
+        <p class="text-[14px] text-[#f4f4f5] font-medium">No titles found</p>
+        <p class="text-[12px] text-[#8e8e93] mt-1">Adjust your search or add a custom MP4 / YouTube URL.</p>
+      </div>
+    </section>
+
+    <!-- Row 1: Real Movies -->
+    <section id="sectionMovies" class="catalog-section">
+      <div class="flex items-baseline justify-between border-b border-[#222226] pb-3 mb-5">
+        <h2 class="text-[16px] font-semibold tracking-tight text-[#f4f4f5]">Movies</h2>
+        <span class="text-[12px] text-[#8e8e93]">Official Trailers &amp; Where to Watch</span>
+      </div>
+      <div id="moviesGrid" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-4 sm:gap-5"></div>
+    </section>
+
+    <!-- Row 2: Real Series -->
+    <section id="sectionSeries" class="catalog-section">
+      <div class="flex items-baseline justify-between border-b border-[#222226] pb-3 mb-5">
+        <h2 class="text-[16px] font-semibold tracking-tight text-[#f4f4f5]">Series</h2>
+        <span class="text-[12px] text-[#8e8e93]">Official Trailers &amp; Where to Watch</span>
+      </div>
+      <div id="seriesGrid" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-4 sm:gap-5"></div>
+    </section>
+
+    <!-- Row 3: Free Full-Length Classics & Open-Source Films -->
+    <section id="sectionClassics" class="catalog-section">
+      <div class="flex items-baseline justify-between border-b border-[#222226] pb-3 mb-5">
+        <h2 class="text-[16px] font-semibold tracking-tight text-[#f4f4f5]">Free Full-Length Classics</h2>
+        <span class="text-[12px] text-[#8e8e93]">Direct HTML5 MP4 Playback</span>
+      </div>
+      <div id="classicsGrid" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-4 sm:gap-5"></div>
+    </section>
+
+    <!-- Row 4: User Custom Library (shown when non-empty) -->
+    <section id="sectionCustom" class="catalog-section hidden">
+      <div class="flex items-baseline justify-between border-b border-[#222226] pb-3 mb-5">
+        <h2 class="text-[16px] font-semibold tracking-tight text-[#f4f4f5]">Added URLs</h2>
+        <span class="text-[12px] text-[#8e8e93]">Saved in localStorage</span>
+      </div>
+      <div id="customGrid" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-4 sm:gap-5"></div>
+    </section>
+
+  </main>
+
+  <!-- ==================== FOOTER ==================== -->
+  <footer class="border-t border-[#222226] mt-16 py-8 px-4 sm:px-6 lg:px-8">
+    <div class="max-w-[1380px] mx-auto flex flex-col sm:flex-row items-center justify-between gap-3 text-[12px] text-[#8e8e93]">
+      <span class="font-medium text-[#d4d4d8]">CineVault</span>
+      <p>Trailers via YouTube. Public-domain &amp; open-source films via direct MP4. Watchlist stored locally.</p>
+    </div>
+  </footer>
+
+  <!-- ==================== DETAIL & PLAYER MODAL ==================== -->
+  <div id="playerModal" class="fixed inset-0 z-50 hidden items-center justify-center p-3 sm:p-6 bg-black/85">
+    <div class="modal-fade relative w-full max-w-4xl bg-[#121216] border border-[#222226] rounded-[4px] overflow-hidden max-h-[92vh] flex flex-col">
+      <!-- Top bar -->
+      <div class="flex items-center justify-between px-4 py-3 border-b border-[#222226] bg-[#0e0e12]">
+        <div class="flex items-center gap-2.5 text-[11px] uppercase tracking-[0.12em] text-[#8e8e93]">
+          <span id="modalType"></span>
+          <span class="text-[#3f3f46]">/</span>
+          <span id="modalYear"></span>
+          <span class="text-[#3f3f46]">/</span>
+          <span id="modalRuntime"></span>
+        </div>
+        <button id="closePlayerBtn" aria-label="Close" class="text-[#8e8e93] hover:text-[#f4f4f5] text-[18px] leading-none px-1 cursor-pointer">&times;</button>
+      </div>
+
+      <!-- Responsive Video / Trailer Player -->
+      <div id="mediaContainer" class="relative w-full aspect-video bg-black shrink-0"></div>
+
+      <!-- Info Body -->
+      <div class="p-5 sm:p-6 overflow-y-auto space-y-4">
+        <div class="flex flex-col sm:flex-row sm:items-start justify-between gap-4">
+          <div>
+            <h3 id="modalTitle" class="text-xl sm:text-2xl font-bold tracking-tight text-[#f4f4f5]"></h3>
+            <p id="modalRating" class="text-[12px] text-[#8e8e93] mt-1"></p>
+          </div>
+          <div class="flex items-center gap-2 shrink-0">
+            <button id="modalWatchlistBtn" class="btn-secondary px-3.5 py-2 text-[12px] cursor-pointer"></button>
+            <button id="modalDeleteBtn" class="hidden px-3 py-2 text-[12px] border border-[#3f1d1d] bg-[#1a1010] text-[#f87171] hover:border-[#7f1d1d] rounded-[3px] cursor-pointer">Delete</button>
+          </div>
+        </div>
+
+        <p id="modalSynopsis" class="text-[14px] text-[#d4d4d8] leading-relaxed"></p>
+
+        <div class="text-[13px] text-[#8e8e93] space-y-1 pt-2 border-t border-[#222226]">
+          <p><span class="text-[#d4d4d8] font-medium">Director / Creator:</span> <span id="modalDirector"></span></p>
+          <p><span class="text-[#d4d4d8] font-medium">Cast:</span> <span id="modalCast"></span></p>
+        </div>
+
+        <!-- Where to Watch Links -->
+        <div id="modalWhereWrap" class="hidden pt-2 border-t border-[#222226]">
+          <p class="text-[11px] uppercase tracking-[0.12em] text-[#8e8e93] mb-2.5">Where to Watch</p>
+          <div id="modalWhereLinks" class="flex flex-wrap gap-2"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== ADD URL MODAL ==================== -->
+  <div id="addModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/85">
+    <div class="modal-fade relative w-full max-w-md bg-[#121216] border border-[#222226] rounded-[4px] overflow-hidden">
+      <div class="flex items-center justify-between px-5 py-3.5 border-b border-[#222226]">
+        <h3 class="text-[14px] font-semibold text-[#f4f4f5]">Add Direct MP4 or YouTube URL</h3>
+        <button id="closeAddModalBtn" aria-label="Close" class="text-[#8e8e93] hover:text-[#f4f4f5] text-[18px] leading-none cursor-pointer">&times;</button>
+      </div>
+
+      <form id="addUrlForm" class="p-5 space-y-4">
+        <div>
+          <label for="inputTitle" class="block text-[12px] text-[#8e8e93] mb-1.5">Title</label>
+          <input id="inputTitle" required type="text" placeholder="e.g., Solaris (1972)" class="w-full px-3 py-2 text-[13px] rounded-[3px] bg-[#0b0b0d] border border-[#222226] text-[#f4f4f5] focus:outline-none focus:border-[#52525b]" />
+        </div>
+
+        <div>
+          <label for="inputUrl" class="block text-[12px] text-[#8e8e93] mb-1.5">MP4 or YouTube URL</label>
+          <input id="inputUrl" required type="url" placeholder="https://example.com/film.mp4 or youtu.be/..." class="w-full px-3 py-2 text-[13px] rounded-[3px] bg-[#0b0b0d] border border-[#222226] text-[#f4f4f5] focus:outline-none focus:border-[#52525b]" />
+        </div>
+
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label for="inputType" class="block text-[12px] text-[#8e8e93] mb-1.5">Type</label>
+            <select id="inputType" class="w-full px-3 py-2 text-[13px] rounded-[3px] bg-[#0b0b0d] border border-[#222226] text-[#f4f4f5] focus:outline-none focus:border-[#52525b]">
+              <option value="Movie">Movie</option>
+              <option value="Series">Series</option>
+              <option value="Free Classic">Free Classic</option>
+            </select>
+          </div>
+          <div>
+            <label for="inputYear" class="block text-[12px] text-[#8e8e93] mb-1.5">Year</label>
+            <input id="inputYear" type="number" value="2026" min="1895" max="2035" class="w-full px-3 py-2 text-[13px] rounded-[3px] bg-[#0b0b0d] border border-[#222226] text-[#f4f4f5] focus:outline-none focus:border-[#52525b]" />
+          </div>
+        </div>
+
+        <div>
+          <label for="inputSynopsis" class="block text-[12px] text-[#8e8e93] mb-1.5">Synopsis (optional)</label>
+          <textarea id="inputSynopsis" rows="2" class="w-full px-3 py-2 text-[13px] rounded-[3px] bg-[#0b0b0d] border border-[#222226] text-[#f4f4f5] focus:outline-none focus:border-[#52525b]"></textarea>
+        </div>
+
+        <div class="flex items-center justify-end gap-2 pt-2">
+          <button type="button" id="cancelAddBtn" class="btn-secondary px-4 py-2 text-[12px] cursor-pointer">Cancel</button>
+          <button type="submit" class="btn-primary px-4 py-2 text-[12px] cursor-pointer">Save to Library</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Minimal Toast -->
+  <div id="toast" class="fixed bottom-5 right-5 z-50 hidden px-3.5 py-2 text-[12px] font-medium bg-[#18181c] border border-[#2e2e36] text-[#f4f4f5] rounded-[3px]"></div>
+
+  <!-- ==================== SCRIPT ==================== -->
+  <script>
+    const WATCHLIST_KEY = 'cinevault_watchlist_v2';
+    const CUSTOM_KEY = 'cinevault_custom_v2';
+
+    // Real catalog: Movies, Series, and Playable Public-Domain / Open-Source Classics
+    const CATALOG = [
+      // -------- REAL MOVIES --------
+      {
+        id: 'dune-part-two',
+        section: 'movies',
+        type: 'Movie',
+        title: 'Dune: Part Two',
+        year: 2024,
+        runtime: '166 min',
+        rating: '8.5 / 10',
+        director: 'Denis Villeneuve',
+        cast: 'Timothée Chalamet, Zendaya, Rebecca Ferguson, Javier Bardem',
+        synopsis: 'Paul Atreides unites with Chani and the Fremen while on a warpath of revenge against the conspirators who destroyed his family.',
+        mediaType: 'youtube',
+        youtubeId: 'yu06bU0X8ug',
+        posterTone: '#1b1612',
+        posterAccent: '#d6c3a5',
+        posterCode: '01',
+        whereToWatch: [
+          { name: 'Max', url: 'https://www.max.com' },
+          { name: 'Prime Video', url: 'https://www.amazon.com/gp/video/storefront' },
+          { name: 'Apple TV', url: 'https://tv.apple.com' }
+        ]
+      },
+      {
+        id: 'oppenheimer',
+        section: 'movies',
+        type: 'Movie',
+        title: 'Oppenheimer',
+        year: 2023,
+        runtime: '180 min',
+        rating: '8.3 / 10',
+        director: 'Christopher Nolan',
+        cast: 'Cillian Murphy, Emily Blunt, Matt Damon, Robert Downey Jr.',
+        synopsis: 'The story of American scientist J. Robert Oppenheimer and his role in the development of the atomic bomb.',
+        mediaType: 'youtube',
+        youtubeId: 'uYPbbksJxIg',
+        posterTone: '#1c1311',
+        posterAccent: '#e2a382',
+        posterCode: '02',
+        whereToWatch: [
+          { name: 'Peacock', url: 'https://www.peacocktv.com' },
+          { name: 'Prime Video', url: 'https://www.amazon.com/gp/video/storefront' },
+          { name: 'Apple TV', url: 'https://tv.apple.com' }
+        ]
+      },
+      {
+        id: 'interstellar',
+        section: 'movies',
+        type: 'Movie',
+        title: 'Interstellar',
+        year: 2014,
+        runtime: '169 min',
+        rating: '8.7 / 10',
+        director: 'Christopher Nolan',
+        cast: 'Matthew McConaughey, Anne Hathaway, Jessica Chastain',
+        synopsis: 'When Earth becomes uninhabitable in the future, a farmer and ex-NASA pilot is tasked to pilot a spacecraft to find a new planet for humans.',
+        mediaType: 'youtube',
+        youtubeId: 'zSWdZVtXT7E',
+        posterTone: '#11151c',
+        posterAccent: '#b8c4d4',
+        posterCode: '03',
+        whereToWatch: [
+          { name: 'Paramount+', url: 'https://www.paramountplus.com' },
+          { name: 'Prime Video', url: 'https://www.amazon.com/gp/video/storefront' },
+          { name: 'Apple TV', url: 'https://tv.apple.com' }
+        ]
+      },
+      {
+        id: 'the-batman',
+        section: 'movies',
+        type: 'Movie',
+        title: 'The Batman',
+        year: 2022,
+        runtime: '176 min',
+        rating: '7.8 / 10',
+        director: 'Matt Reeves',
+        cast: 'Robert Pattinson, Zoë Kravitz, Jeffrey Wright, Colin Farrell',
+        synopsis: 'When a sadistic serial killer begins murdering key political figures in Gotham, Batman is forced to investigate the city’s hidden corruption.',
+        mediaType: 'youtube',
+        youtubeId: 'mqqft2x_Aa4',
+        posterTone: '#1a1111',
+        posterAccent: '#c97a7a',
+        posterCode: '04',
+        whereToWatch: [
+          { name: 'Max', url: 'https://www.max.com' },
+          { name: 'Netflix', url: 'https://www.netflix.com' },
+          { name: 'Apple TV', url: 'https://tv.apple.com' }
+        ]
+      },
+      {
+        id: 'inception',
+        section: 'movies',
+        type: 'Movie',
+        title: 'Inception',
+        year: 2010,
+        runtime: '148 min',
+        rating: '8.8 / 10',
+        director: 'Christopher Nolan',
+        cast: 'Leonardo DiCaprio, Joseph Gordon-Levitt, Elliot Page, Tom Hardy',
+        synopsis: 'A thief who steals corporate secrets through dream-sharing technology is given the inverse task of planting an idea into a CEO’s mind.',
+        mediaType: 'youtube',
+        youtubeId: 'YoHD9XEInc0',
+        posterTone: '#121619',
+        posterAccent: '#9eb3c2',
+        posterCode: '05',
+        whereToWatch: [
+          { name: 'Max', url: 'https://www.max.com' },
+          { name: 'Prime Video', url: 'https://www.amazon.com/gp/video/storefront' },
+          { name: 'Apple TV', url: 'https://tv.apple.com' }
+        ]
+      },
+      {
+        id: 'parasite',
+        section: 'movies',
+        type: 'Movie',
+        title: 'Parasite',
+        year: 2019,
+        runtime: '132 min',
+        rating: '8.5 / 10',
+        director: 'Bong Joon Ho',
+        cast: 'Song Kang-ho, Lee Sun-kyun, Cho Yeo-jeong, Choi Woo-shik',
+        synopsis: 'Greed and class discrimination threaten the newly formed symbiotic relationship between the wealthy Park family and the destitute Kim clan.',
+        mediaType: 'youtube',
+        youtubeId: '5xH0HfJHsaY',
+        posterTone: '#141714',
+        posterAccent: '#b4c2b1',
+        posterCode: '06',
+        whereToWatch: [
+          { name: 'Hulu', url: 'https://www.hulu.com' },
+          { name: 'Max', url: 'https://www.max.com' },
+          { name: 'MUBI', url: 'https://mubi.com' }
+        ]
+      },
+
+      // -------- REAL SERIES --------
+      {
+        id: 'the-last-of-us',
+        section: 'series',
+        type: 'Series',
+        title: 'The Last of Us',
+        year: 2023,
+        runtime: '9 Episodes',
+        rating: '8.7 / 10',
+        director: 'Craig Mazin, Neil Druckmann',
+        cast: 'Pedro Pascal, Bella Ramsey, Anna Torv',
+        synopsis: 'After a global pandemic destroys civilization, a hardened survivor takes charge of a 14-year-old girl who may be humanity’s last hope.',
+        mediaType: 'youtube',
+        youtubeId: 'uLtkt8BonwM',
+        posterTone: '#171713',
+        posterAccent: '#c4c2a3',
+        posterCode: 'S1',
+        whereToWatch: [
+          { name: 'Max', url: 'https://www.max.com' },
+          { name: 'Prime Video', url: 'https://www.amazon.com/gp/video/storefront' }
+        ]
+      },
+      {
+        id: 'breaking-bad',
+        section: 'series',
+        type: 'Series',
+        title: 'Breaking Bad',
+        year: 2008,
+        runtime: '5 Seasons',
+        rating: '9.5 / 10',
+        director: 'Vince Gilligan',
+        cast: 'Bryan Cranston, Aaron Paul, Anna Gunn, Dean Norris',
+        synopsis: 'A chemistry teacher diagnosed with inoperable lung cancer turns to manufacturing and selling methamphetamine to secure his family’s future.',
+        mediaType: 'youtube',
+        youtubeId: 'VaOt6tXyf2Y',
+        posterTone: '#131815',
+        posterAccent: '#9eb8a8',
+        posterCode: 'S5',
+        whereToWatch: [
+          { name: 'Netflix', url: 'https://www.netflix.com' },
+          { name: 'Apple TV', url: 'https://tv.apple.com' }
+        ]
+      },
+      {
+        id: 'stranger-things',
+        section: 'series',
+        type: 'Series',
+        title: 'Stranger Things',
+        year: 2016,
+        runtime: '4 Seasons',
+        rating: '8.7 / 10',
+        director: 'The Duffer Brothers',
+        cast: 'Millie Bobby Brown, Finn Wolfhard, Winona Ryder, David Harbour',
+        synopsis: 'When a young boy vanishes, a small town uncovers a mystery involving secret experiments, terrifying supernatural forces, and one strange little girl.',
+        mediaType: 'youtube',
+        youtubeId: 'b9EkMc79ZSU',
+        posterTone: '#1a1214',
+        posterAccent: '#c9939e',
+        posterCode: 'S4',
+        whereToWatch: [
+          { name: 'Netflix', url: 'https://www.netflix.com' }
+        ]
+      },
+      {
+        id: 'severance',
+        section: 'series',
+        type: 'Series',
+        title: 'Severance',
+        year: 2022,
+        runtime: '2 Seasons',
+        rating: '8.7 / 10',
+        director: 'Dan Erickson, Ben Stiller',
+        cast: 'Adam Scott, Zach Cherry, Britt Lower, Patricia Arquette',
+        synopsis: 'Mark leads a team of office workers whose memories have been surgically divided between their work and personal lives.',
+        mediaType: 'youtube',
+        youtubeId: 'xEQP4VVuyrY',
+        posterTone: '#121518',
+        posterAccent: '#b8c4ce',
+        posterCode: 'S2',
+        whereToWatch: [
+          { name: 'Apple TV+', url: 'https://tv.apple.com' }
+        ]
+      },
+      {
+        id: 'succession',
+        section: 'series',
+        type: 'Series',
+        title: 'Succession',
+        year: 2018,
+        runtime: '4 Seasons',
+        rating: '8.8 / 10',
+        director: 'Jesse Armstrong',
+        cast: 'Brian Cox, Jeremy Strong, Sarah Snook, Kieran Culkin',
+        synopsis: 'The Roy family is known for controlling the biggest media and entertainment company in the world. Their world changes when their father begins to step back.',
+        mediaType: 'youtube',
+        youtubeId: 'OzYxJV_rmE8',
+        posterTone: '#161618',
+        posterAccent: '#c9c9cf',
+        posterCode: 'S4',
+        whereToWatch: [
+          { name: 'Max', url: 'https://www.max.com' },
+          { name: 'Apple TV', url: 'https://tv.apple.com' }
+        ]
+      },
+      {
+        id: 'better-call-saul',
+        section: 'series',
+        type: 'Series',
+        title: 'Better Call Saul',
+        year: 2015,
+        runtime: '6 Seasons',
+        rating: '9.0 / 10',
+        director: 'Vince Gilligan, Peter Gould',
+        cast: 'Bob Odenkirk, Rhea Seehorn, Jonathan Banks, Giancarlo Esposito',
+        synopsis: 'The trials and tribulations of criminal lawyer Jimmy McGill in the years leading up to his fateful run-in with Walter White and Jesse Pinkman.',
+        mediaType: 'youtube',
+        youtubeId: 'HN4oydykJFc',
+        posterTone: '#191512',
+        posterAccent: '#cfb49d',
+        posterCode: 'S6',
+        whereToWatch: [
+          { name: 'Netflix', url: 'https://www.netflix.com' },
+          { name: 'Apple TV', url: 'https://tv.apple.com' }
+        ]
+      },
+
+      // -------- FREE FULL-LENGTH CLASSICS (DIRECT MP4) --------
+      {
+        id: 'tears-of-steel',
+        section: 'classics',
+        type: 'Free Classic',
+        title: 'Tears of Steel',
+        year: 2012,
+        runtime: '12 min',
+        rating: '7.2 / 10',
+        director: 'Ian Hubert',
+        cast: 'Derek de Lint, Sergio Hasselbaink, Vanja Rukavina',
+        synopsis: 'In a dystopian Amsterdam, a group of warriors and scientists gather at the Oude Kerk to stage a crucial event from the past in a desperate attempt to rescue the world from destructive robots.',
+        mediaType: 'mp4',
+        mp4Url: 'https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/TearsOfSteel.mp4',
+        posterTone: '#161414',
+        posterAccent: '#d4d4d8',
+        posterCode: 'CC'
+      },
+      {
+        id: 'night-of-the-living-dead',
+        section: 'classics',
+        type: 'Free Classic',
+        title: 'Night of the Living Dead',
+        year: 1968,
+        runtime: '96 min',
+        rating: '7.8 / 10',
+        director: 'George A. Romero',
+        cast: 'Duane Jones, Judith O’Dea, Karl Hardman',
+        synopsis: 'A ragtag group of Pennsylvanians barricade themselves in an old farmhouse to remain safe from a horde of flesh-eating ghouls that are ravaging the East Coast.',
+        mediaType: 'mp4',
+        mp4Url: 'https://archive.org/download/night_of_the_living_dead/night_of_the_living_dead_512kb.mp4',
+        posterTone: '#141414',
+        posterAccent: '#a1a1aa',
+        posterCode: 'PD'
+      },
+      {
+        id: 'sintel',
+        section: 'classics',
+        type: 'Free Classic',
+        title: 'Sintel',
+        year: 2010,
+        runtime: '15 min',
+        rating: '7.5 / 10',
+        director: 'Colin Levy',
+        cast: 'Halina Reijn, Thom Hoffman',
+        synopsis: 'A lonely young woman named Sintel helps and befriends a dragon, whom she calls Scales. But when he is kidnapped by an adult dragon, she decides to embark on a dangerous quest to find her lost friend.',
+        mediaType: 'mp4',
+        mp4Url: 'https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/Sintel.mp4',
+        posterTone: '#1a1412',
+        posterAccent: '#d6bfb5',
+        posterCode: 'CC'
+      },
+      {
+        id: 'big-buck-bunny',
+        section: 'classics',
+        type: 'Free Classic',
+        title: 'Big Buck Bunny',
+        year: 2008,
+        runtime: '10 min',
+        rating: '6.5 / 10',
+        director: 'Sacha Goedegebure',
+        cast: 'Blender Foundation',
+        synopsis: 'A large and lovable rabbit deals with three tiny bullies, led by a flying squirrel, who are determined to squelch his happiness.',
+        mediaType: 'mp4',
+        mp4Url: 'https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/BigBuckBunny.mp4',
+        posterTone: '#141715',
+        posterAccent: '#c1cfc6',
+        posterCode: 'CC'
+      },
+      {
+        id: 'elephants-dream',
+        section: 'classics',
+        type: 'Free Classic',
+        title: 'Elephants Dream',
+        year: 2006,
+        runtime: '11 min',
+        rating: '5.8 / 10',
+        director: 'Bassam Kurdali',
+        cast: 'Tygo Gernandt, Cas Jansen',
+        synopsis: 'Two strange characters explore a capricious and seemingly infinite machine where the older, Proog, acts as a tour-guide and protector to the younger, Emo.',
+        mediaType: 'mp4',
+        mp4Url: 'https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ElephantsDream.mp4',
+        posterTone: '#151519',
+        posterAccent: '#b8b8c7',
+        posterCode: 'CC'
+      }
+    ];
+
+    // State
+    let watchlist = JSON.parse(localStorage.getItem(WATCHLIST_KEY) || '[]');
+    let customItems = JSON.parse(localStorage.getItem(CUSTOM_KEY) || '[]');
+    let activeTab = 'home';
+    let searchQuery = '';
+    let activeItemId = null;
+
+    function allItems() {
+      return [...CATALOG, ...customItems];
+    }
+
+    function saveWatchlist() {
+      localStorage.setItem(WATCHLIST_KEY, JSON.stringify(watchlist));
+      updateWatchlistUI();
+    }
+
+    function saveCustomItems() {
+      localStorage.setItem(CUSTOM_KEY, JSON.stringify(customItems));
+    }
+
+    function isWatchlisted(id) {
+      return watchlist.includes(id);
+    }
+
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.classList.remove('hidden');
+      clearTimeout(el._t);
+      el._t = setTimeout(() => el.classList.add('hidden'), 2200);
+    }
+
+    function updateWatchlistUI() {
+      document.getElementById('watchlistCountDesktop').textContent = `(${watchlist.length})`;
+      document.getElementById('watchlistCountMobile').textContent = `(${watchlist.length})`;
+      const heroSaved = isWatchlisted('dune-part-two');
+      document.getElementById('heroWatchlistBtn').textContent = heroSaved ? '✓ In Watchlist' : '+ Watchlist';
+    }
+
+    function parseVideoInput(rawUrl) {
+      const yt = rawUrl.match(/(?:youtube\.com\/watch\?v=|youtu\.be\/|youtube\.com\/embed\/)([A-Za-z0-9_-]{11})/);
+      if (yt) {
+        return { mediaType: 'youtube', youtubeId: yt[1] };
+      }
+      return { mediaType: 'mp4', mp4Url: rawUrl };
+    }
+
+    // Minimalist typography-driven 2:3 cinema poster card
+    function buildCard(item) {
+      const card = document.createElement('article');
+      card.className = 'poster-card group flex flex-col cursor-pointer overflow-hidden';
+
+      const saved = isWatchlisted(item.id);
+      const isDirect = item.mediaType === 'mp4';
+
+      card.innerHTML = `
+        <div
+          class="relative aspect-[2/3] w-full p-3.5 flex flex-col justify-between select-none"
+          style="background-color: ${item.posterTone || '#141418'}; border-bottom: 1px solid #222226;"
+        >
+          <!-- Top hairline meta -->
+          <div class="flex items-start justify-between gap-2 text-[10px] tracking-[0.14em] uppercase" style="color: ${item.posterAccent || '#a1a1aa'}">
+            <span>${item.type}</span>
+            <span>${item.year}</span>
+          </div>
+
+          <!-- Center restrained typographic title -->
+          <div class="my-auto py-2">
+            <div class="w-5 h-px mb-3 opacity-50" style="background-color: ${item.posterAccent || '#a1a1aa'}"></div>
+            <h3 class="text-[17px] sm:text-[18px] font-bold tracking-tight leading-[1.12] text-[#f4f4f5]">
+              ${item.title}
+            </h3>
+            <p class="text-[10px] uppercase tracking-[0.12em] mt-2 text-[#8e8e93] line-clamp-1">
+              ${item.director || ''}
+            </p>
+          </div>
+
+          <!-- Bottom code + quick watchlist toggle -->
+          <div class="flex items-center justify-between pt-2 border-t border-white/10">
+            <span class="text-[10px] font-medium tracking-[0.12em] text-[#8e8e93]">
+              ${isDirect ? 'PLAY MP4' : 'TRAILER'}
+            </span>
+            <button
+              type="button"
+              data-watch-id="${item.id}"
+              title="${saved ? 'Remove from Watchlist' : 'Add to Watchlist'}"
+              class="text-[11px] font-semibold px-1.5 py-0.5 border rounded-[2px] transition cursor-pointer ${
+                saved
+                  ? 'border-[#f4f4f5] bg-[#f4f4f5] text-[#0b0b0d]'
+                  : 'border-[#3f3f46] text-[#d4d4d8] hover:border-[#f4f4f5] hover:text-[#f4f4f5]'
+              }"
+            >${saved ? '✓' : '+'}</button>
+          </div>
+        </div>
+
+        <!-- Caption below poster -->
+        <div class="px-2.5 py-2 flex items-center justify-between gap-2 bg-[#121216]">
+          <span class="text-[12px] font-medium text-[#f4f4f5] truncate">${item.title}</span>
+          <span class="text-[11px] text-[#8e8e93] shrink-0">${item.year}</span>
+        </div>
+      `;
+
+      card.querySelector('[data-watch-id]').addEventListener('click', (e) => {
+        e.stopPropagation();
+        toggleWatchlist(item.id);
+      });
+
+      card.addEventListener('click', () => openModal(item));
+      return card;
+    }
+
+    function toggleWatchlist(id) {
+      const idx = watchlist.indexOf(id);
+      if (idx > -1) {
+        watchlist.splice(idx, 1);
+        showToast('Removed from Watchlist');
+      } else {
+        watchlist.push(id);
+        showToast('Saved to Watchlist');
+      }
+      saveWatchlist();
+      render();
+      if (activeItemId === id) {
+        updateModalWatchlistBtn(id);
+      }
+    }
+
+    function updateModalWatchlistBtn(id) {
+      const btn = document.getElementById('modalWatchlistBtn');
+      const saved = isWatchlisted(id);
+      btn.textContent = saved ? '✓ In Watchlist' : '+ Watchlist';
+      btn.className = saved
+        ? 'btn-primary px-3.5 py-2 text-[12px] cursor-pointer'
+        : 'btn-secondary px-3.5 py-2 text-[12px] cursor-pointer';
+    }
+
+    function render() {
+      const q = searchQuery.trim().toLowerCase();
+      const hero = document.getElementById('heroSection');
+      const filteredSection = document.getElementById('filteredSection');
+      const filteredGrid = document.getElementById('filteredGrid');
+      const filteredHeading = document.getElementById('filteredHeading');
+      const emptyState = document.getElementById('emptyState');
+      const catalogSections = document.querySelectorAll('.catalog-section');
+
+      const showFiltered = activeTab !== 'home' || q.length > 0;
+
+      if (showFiltered) {
+        hero.classList.add('hidden');
+        catalogSections.forEach(s => s.classList.add('hidden'));
+        filteredSection.classList.remove('hidden');
+
+        const results = allItems().filter(item => {
+          const matchQ =
+            !q ||
+            item.title.toLowerCase().includes(q) ||
+            (item.director || '').toLowerCase().includes(q) ||
+            (item.cast || '').toLowerCase().includes(q) ||
+            (item.synopsis || '').toLowerCase().includes(q);
+          if (!matchQ) return false;
+          if (activeTab === 'movies') return item.section === 'movies' || item.type === 'Movie';
+          if (activeTab === 'series') return item.section === 'series' || item.type === 'Series';
+          if (activeTab === 'classics') return item.section === 'classics' || item.type === 'Free Classic';
+          if (activeTab === 'watchlist') return isWatchlisted(item.id);
+          return true;
+        });
+
+        const titles = {
+          home: `Search: "${searchQuery.trim()}"`,
+          movies: 'Movies',
+          series: 'Series',
+          classics: 'Free Full-Length Classics',
+          watchlist: 'Watchlist'
+        };
+        filteredHeading.textContent = q ? `Search: "${searchQuery.trim()}"` : titles[activeTab];
+
+        filteredGrid.innerHTML = '';
+        if (results.length === 0) {
+          emptyState.classList.remove('hidden');
+        } else {
+          emptyState.classList.add('hidden');
+          results.forEach(item => filteredGrid.appendChild(buildCard(item)));
+        }
+      } else {
+        hero.classList.remove('hidden');
+        filteredSection.classList.add('hidden');
+        document.getElementById('sectionMovies').classList.remove('hidden');
+        document.getElementById('sectionSeries').classList.remove('hidden');
+        document.getElementById('sectionClassics').classList.remove('hidden');
+
+        const moviesGrid = document.getElementById('moviesGrid');
+        moviesGrid.innerHTML = '';
+        CATALOG.filter(i => i.section === 'movies').forEach(i => moviesGrid.appendChild(buildCard(i)));
+
+        const seriesGrid = document.getElementById('seriesGrid');
+        seriesGrid.innerHTML = '';
+        CATALOG.filter(i => i.section === 'series').forEach(i => seriesGrid.appendChild(buildCard(i)));
+
+        const classicsGrid = document.getElementById('classicsGrid');
+        classicsGrid.innerHTML = '';
+        CATALOG.filter(i => i.section === 'classics').forEach(i => classicsGrid.appendChild(buildCard(i)));
+
+        const sectionCustom = document.getElementById('sectionCustom');
+        const customGrid = document.getElementById('customGrid');
+        if (customItems.length > 0) {
+          sectionCustom.classList.remove('hidden');
+          customGrid.innerHTML = '';
+          customItems.forEach(i => customGrid.appendChild(buildCard(i)));
+        } else {
+          sectionCustom.classList.add('hidden');
+        }
+      }
+
+      // Active nav state
+      document.querySelectorAll('.nav-tab').forEach(btn => {
+        const isActive = btn.dataset.tab === activeTab;
+        btn.classList.toggle('text-[#f4f4f5]', isActive);
+        btn.classList.toggle('text-[#8e8e93]', !isActive);
+      });
+    }
+
+    function openModal(item) {
+      activeItemId = item.id;
+      const modal = document.getElementById('playerModal');
+      const media = document.getElementById('mediaContainer');
+      media.innerHTML = '';
+
+      if (item.mediaType === 'youtube') {
+        const iframe = document.createElement('iframe');
+        iframe.src = `https://www.youtube.com/embed/${item.youtubeId}?autoplay=1&rel=0&modestbranding=1`;
+        iframe.title = item.title;
+        iframe.className = 'w-full h-full border-0';
+        iframe.allow = 'accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share';
+        iframe.allowFullscreen = true;
+        media.appendChild(iframe);
+      } else {
+        const video = document.createElement('video');
+        video.src = item.mp4Url;
+        video.controls = true;
+        video.autoplay = true;
+        video.playsInline = true;
+        video.className = 'w-full h-full bg-black';
+        media.appendChild(video);
+      }
+
+      document.getElementById('modalType').textContent = item.type;
+      document.getElementById('modalYear').textContent = item.year;
+      document.getElementById('modalRuntime').textContent = item.runtime || 'Full Length';
+      document.getElementById('modalTitle').textContent = item.title;
+      document.getElementById('modalRating').textContent = item.rating ? `Rating: ${item.rating}` : '';
+      document.getElementById('modalSynopsis').textContent = item.synopsis || 'No synopsis available.';
+      document.getElementById('modalDirector').textContent = item.director || '—';
+      document.getElementById('modalCast').textContent = item.cast || '—';
+
+      const whereWrap = document.getElementById('modalWhereWrap');
+      const whereLinks = document.getElementById('modalWhereLinks');
+      if (item.whereToWatch && item.whereToWatch.length) {
+        whereWrap.classList.remove('hidden');
+        whereLinks.innerHTML = item.whereToWatch
+          .map(w => `<a href="${w.url}" target="_blank" rel="noopener noreferrer" class="btn-secondary px-3 py-1.5 text-[12px] inline-block">${w.name} ↗</a>`)
+          .join('');
+      } else {
+        whereWrap.classList.add('hidden');
+      }
+
+      updateModalWatchlistBtn(item.id);
+      const isCustom = customItems.some(c => c.id === item.id);
+      document.getElementById('modalDeleteBtn').classList.toggle('hidden', !isCustom);
+
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+      document.body.style.overflow = 'hidden';
+    }
+
+    function closeModal() {
+      const modal = document.getElementById('playerModal');
+      document.getElementById('mediaContainer').innerHTML = '';
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+      document.body.style.overflow = '';
+      activeItemId = null;
+    }
+
+    function openAddModal() {
+      const m = document.getElementById('addModal');
+      m.classList.remove('hidden');
+      m.classList.add('flex');
+      document.body.style.overflow = 'hidden';
+    }
+
+    function closeAddModal() {
+      const m = document.getElementById('addModal');
+      m.classList.add('hidden');
+      m.classList.remove('flex');
+      document.body.style.overflow = '';
+    }
+
+    // Events
+    document.querySelectorAll('.nav-tab').forEach(btn => {
+      btn.addEventListener('click', () => {
+        activeTab = btn.dataset.tab;
+        render();
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      });
+    });
+
+    document.getElementById('brandLink').addEventListener('click', (e) => {
+      e.preventDefault();
+      activeTab = 'home';
+      searchQuery = '';
+      document.getElementById('searchInput').value = '';
+      render();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    });
+
+    document.getElementById('resetFilterBtn').addEventListener('click', () => {
+      activeTab = 'home';
+      searchQuery = '';
+      document.getElementById('searchInput').value = '';
+      render();
+    });
+
+    document.getElementById('searchInput').addEventListener('input', (e) => {
+      searchQuery = e.target.value;
+      render();
+    });
+
+    document.getElementById('heroTrailerBtn').addEventListener('click', () => openModal(CATALOG[0]));
+    document.getElementById('heroWatchlistBtn').addEventListener('click', () => toggleWatchlist('dune-part-two'));
+
+    document.getElementById('closePlayerBtn').addEventListener('click', closeModal);
+    document.getElementById('playerModal').addEventListener('click', (e) => {
+      if (e.target.id === 'playerModal') closeModal();
+    });
+    document.getElementById('modalWatchlistBtn').addEventListener('click', () => {
+      if (activeItemId) toggleWatchlist(activeItemId);
+    });
+    document.getElementById('modalDeleteBtn').addEventListener('click', () => {
+      if (!activeItemId) return;
+      customItems = customItems.filter(c => c.id !== activeItemId);
+      watchlist = watchlist.filter(id => id !== activeItemId);
+      saveCustomItems();
+      saveWatchlist();
+      closeModal();
+      render();
+      showToast('Removed custom URL');
+    });
+
+    document.getElementById('openAddModalBtn').addEventListener('click', openAddModal);
+    document.getElementById('closeAddModalBtn').addEventListener('click', closeAddModal);
+    document.getElementById('cancelAddBtn').addEventListener('click', closeAddModal);
+    document.getElementById('addModal').addEventListener('click', (e) => {
+      if (e.target.id === 'addModal') closeAddModal();
+    });
+
+    document.getElementById('addUrlForm').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const title = document.getElementById('inputTitle').value.trim();
+      const url = document.getElementById('inputUrl').value.trim();
+      const type = document.getElementById('inputType').value;
+      const year = parseInt(document.getElementById('inputYear').value, 10) || 2026;
+      const synopsis = document.getElementById('inputSynopsis').value.trim() || 'Added to local library.';
+      const parsed = parseVideoInput(url);
+
+      const newItem = {
+        id: 'custom-' + Date.now(),
+        section: type === 'Series' ? 'series' : type === 'Free Classic' ? 'classics' : 'movies',
+        type,
+        title,
+        year,
+        runtime: parsed.mediaType === 'youtube' ? 'Trailer / Video' : 'MP4 Stream',
+        rating: '',
+        director: 'Local Library',
+        cast: '—',
+        synopsis,
+        ...parsed,
+        posterTone: '#161618',
+        posterAccent: '#a1a1aa'
+      };
+
+      customItems.unshift(newItem);
+      saveCustomItems();
+      e.target.reset();
+      closeAddModal();
+      activeTab = 'home';
+      searchQuery = '';
+      document.getElementById('searchInput').value = '';
+      render();
+      showToast(`Added "${title}"`);
+    });
+
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') {
+        closeModal();
+        closeAddModal();
+      }
+    });
+
+    // Init
+    updateWatchlistUI();
+    render();
+  </script>
+</body>
+</html>
