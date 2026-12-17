@@ -581,4 +581,214 @@ const CATALOG = [
       { name: 'Internet Archive', url: 'https://archive.org/details/sherlock-holmes-the-complete-tv-series-1954-55-dvd-3-of-5_20221114' }
     ]
   }
-];
+  
+];{
+    id: 'carnival-of-souls-1962',
+    section: 'classics',
+    type: 'Free Classic',
+    genre: 'Horror',
+    title: 'Carnival of Souls',
+    year: 1962,
+    runtime: '83 min',
+    rating: '7.1 / 10',
+    director: 'Herk Harvey',
+    cast: 'Candace Hilligoss, Frances Feist, Sidney Berger',
+    synopsis: 'After surviving a car accident off a bridge, a young woman is haunted by eerie visions and drawn toward an abandoned carnival pavilion.',
+    mediaType: 'embed',
+    embedUrl: 'https://archive.org/embed/CarnivalofSouls',
+    posterTone: '#131316',
+    posterAccent: '#c4c4cc',
+    posterCode: 'PD',
+    whereToWatch: [
+      { name: 'Internet Archive', url: 'https://archive.org/details/CarnivalofSouls' }
+    ]
+  },
+  {
+    id: 'cabinet-of-dr-caligari-1920',
+    section: 'classics',
+    type: 'Free Classic',
+    genre: 'Horror',
+    title: 'The Cabinet of Dr. Caligari',
+    year: 1920,
+    runtime: '51 min',
+    rating: '8.0 / 10',
+    director: 'Robert Wiene',
+    cast: 'Werner Krauss, Conrad Veidt, Friedrich Feher',
+    synopsis: 'A hypnotist exhibits a sleepwalker who can foretell the future, sparking a trail of eerie murders in this landmark silent horror film.',
+    mediaType: 'embed',
+    embedUrl: 'https://archive.org/embed/DasKabinettdesDoktorCaligariTheCabinetofDrCaligari',
+    posterTone: '#161419',
+    posterAccent: '#d1c8de',
+    posterCode: 'PD',
+    whereToWatch: [
+      { name: 'Internet Archive', url: 'https://archive.org/details/DasKabinettdesDoktorCaligariTheCabinetofDrCaligari' }
+    ]
+  },
+  {
+    id: 'last-man-on-earth-1964',
+    section: 'classics',
+    type: 'Free Classic',
+    genre: 'Horror',
+    title: 'The Last Man on Earth',
+    year: 1964,
+    runtime: '86 min',
+    rating: '6.8 / 10',
+    director: 'Ubaldo Ragona, Sidney Salkow',
+    cast: 'Vincent Price, Franca Bettoia, Emma Danieli',
+    synopsis: 'When a disease turns humanity into nocturnal, vampire-like creatures, Dr. Robert Morgan becomes the sole surviving human fighting to stay alive.',
+    mediaType: 'embed',
+    embedUrl: 'https://archive.org/embed/lastmanonearth-1964',
+    posterTone: '#181212',
+    posterAccent: '#cfaba8',
+    posterCode: 'PD',
+    whereToWatch: [
+      { name: 'Internet Archive', url: 'https://archive.org/details/lastmanonearth-1964' }
+    ]
+  },
+  {
+    id: 'plan-9-from-outer-space-1959',
+    section: 'classics',
+    type: 'Free Classic',
+    genre: 'Sci-Fi',
+    title: 'Plan 9 from Outer Space',
+    year: 1957,
+    runtime: '79 min',
+    rating: '3.9 / 10',
+    director: 'Edward D. Wood Jr.',
+    cast: 'Bela Lugosi, Gregory Walcott, Mona McKinnon',
+    synopsis: 'Extraterrestrials resurrect the dead on Earth in a desperate bid to stop humanity from creating a doomsday weapon.',
+    mediaType: 'embed',
+    embedUrl: 'https://archive.org/embed/plan.-9.-from.-outer.-space.-1957',
+    posterTone: '#121716',
+    posterAccent: '#a3c4be',
+    posterCode: 'SF',
+    whereToWatch: [
+      { name: 'Internet Archive', url: 'https://archive.org/details/plan.-9.-from.-outer.-space.-1957' }
+    ]
+  },
+  {
+    id: 'battle-in-outer-space-1959',
+    section: 'classics',
+    type: 'Free Classic',
+    genre: 'Sci-Fi',
+    title: 'Battle in Outer Space',
+    year: 1959,
+    runtime: '90 min',
+    rating: '5.5 / 10',
+    director: 'Ishirō Honda',
+    cast: 'Ryo Ikebe, Kyōko Anzai, Koreya Senda',
+    synopsis: 'The nations of Earth unite to launch rockets to the Moon and defend the planet from an alien invasion led by the world of Natal.',
+    mediaType: 'embed',
+    embedUrl: 'https://archive.org/embed/battle-in-outer-space-1959_202505',
+    posterTone: '#11141a',
+    posterAccent: '#9eb6d4',
+    posterCode: 'SF',
+    whereToWatch: [
+      { name: 'Internet Archive', url: 'https://archive.org/details/battle-in-outer-space-1959_202505' }
+    ]
+  },
+  {
+    id: 'little-shop-of-horrors-1960',
+    section: 'classics',
+    type: 'Free Classic',
+    genre: 'Comedy',
+    title: 'The Little Shop of Horrors',
+    year: 1960,
+    runtime: '72 min',
+    rating: '6.2 / 10',
+    director: 'Roger Corman',
+    cast: 'Jonathan Haze, Jackie Joseph, Mel Welles, Jack Nicholson',
+    synopsis: 'A clumsy flower shop assistant accidentally breeds a talking, blood-thirsty plant in this dark comedy cult classic.',
+    mediaType: 'embed',
+    embedUrl: 'https://archive.org/embed/TheLittleShopOfHorrors1960',
+    posterTone: '#141914',
+    posterAccent: '#a9cca9',
+    posterCode: 'PD',
+    whereToWatch: [
+      { name: 'Internet Archive', url: 'https://archive.org/details/TheLittleShopOfHorrors1960' }
+    ]
+  },
+  {
+    id: 'my-man-godfrey-1936',
+    section: 'classics',
+    type: 'Free Classic',
+    genre: 'Comedy',
+    title: 'My Man Godfrey',
+    year: 1936,
+    runtime: '95 min',
+    rating: '8.0 / 10',
+    director: 'Gregory La Cava',
+    cast: 'William Powell, Carole Lombard, Alice Brady',
+    synopsis: 'A flighty socialite picks up a homeless man for a scavenger hunt and hires him as the family butler in this classic screwball comedy.',
+    mediaType: 'embed',
+    embedUrl: 'https://archive.org/embed/MyManGodfrey1936',
+    posterTone: '#181613',
+    posterAccent: '#d9cbb4',
+    posterCode: 'PD',
+    whereToWatch: [
+      { name: 'Internet Archive', url: 'https://archive.org/details/MyManGodfrey1936' }
+    ]
+  },
+  {
+    id: 'charade-1963',
+    section: 'classics',
+    type: 'Free Classic',
+    genre: 'Comedy',
+    title: 'Charade',
+    year: 1963,
+    runtime: '113 min',
+    rating: '7.9 / 10',
+    director: 'Stanley Donen',
+    cast: 'Cary Grant, Audrey Hepburn, Walter Matthau',
+    synopsis: 'Romance and suspense unfold in Paris as a widow is pursued by several men searching for a fortune her murdered husband stole.',
+    mediaType: 'embed',
+    embedUrl: 'https://archive.org/embed/ecatma-Old_Time_Movie_Show_-_Charade_1963',
+    posterTone: '#171316',
+    posterAccent: '#d6b6c9',
+    posterCode: 'PD',
+    whereToWatch: [
+      { name: 'Internet Archive', url: 'https://archive.org/details/ecatma-Old_Time_Movie_Show_-_Charade_1963' }
+    ]
+  },
+  {
+    id: 'the-dick-van-dyke-show-1961',
+    section: 'classics',
+    type: 'Free Classic',
+    genre: 'Classic TV',
+    title: 'The Dick Van Dyke Show',
+    year: 1961,
+    runtime: 'Episodes',
+    rating: '8.4 / 10',
+    director: 'Carl Reiner',
+    cast: 'Dick Van Dyke, Mary Tyler Moore, Rose Marie, Morey Amsterdam',
+    synopsis: 'Public-domain episodes from the beloved CBS sitcom following the work and home life of comedy writer Rob Petrie.',
+    mediaType: 'embed',
+    embedUrl: 'https://archive.org/embed/The_Dick_van_Dyke_Show',
+    posterTone: '#151518',
+    posterAccent: '#c4c4d1',
+    posterCode: 'TV',
+    whereToWatch: [
+      { name: 'Internet Archive', url: 'https://archive.org/details/The_Dick_van_Dyke_Show' }
+    ]
+  },
+  {
+    id: 'bonanza-pd-episodes',
+    section: 'classics',
+    type: 'Free Classic',
+    genre: 'Classic TV',
+    title: 'Bonanza (Public Domain Episodes)',
+    year: 1959,
+    runtime: 'Episodes',
+    rating: '7.4 / 10',
+    director: 'David Dortort',
+    cast: 'Lorne Greene, Pernell Roberts, Dan Blocker, Michael Landon',
+    synopsis: 'Classic Western television episodes following the Cartwright family as they defend the Ponderosa Ranch near Virginia City.',
+    mediaType: 'embed',
+    embedUrl: 'https://archive.org/embed/bonanzapd',
+    posterTone: '#191511',
+    posterAccent: '#d4b898',
+    posterCode: 'TV',
+    whereToWatch: [
+      { name: 'Internet Archive', url: 'https://archive.org/details/bonanzapd' }
+    ]
+  },
