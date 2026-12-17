@@ -259,7 +259,7 @@ const CATALOG = [
     ]
   },
 
-  // -------- FREE FULL-LENGTH CLASSICS & PUBLIC DOMAIN (16 entries) --------
+  // -------- FREE FULL-LENGTH CLASSICS & PUBLIC DOMAIN (26 entries) --------
   {
     id: 'tears-of-steel',
     section: 'classics',
@@ -580,9 +580,8 @@ const CATALOG = [
     whereToWatch: [
       { name: 'Internet Archive', url: 'https://archive.org/details/sherlock-holmes-the-complete-tv-series-1954-55-dvd-3-of-5_20221114' }
     ]
-  }
-  
-];{
+  },
+  {
     id: 'carnival-of-souls-1962',
     section: 'classics',
     type: 'Free Classic',
@@ -791,4 +790,5 @@ const CATALOG = [
     whereToWatch: [
       { name: 'Internet Archive', url: 'https://archive.org/details/bonanzapd' }
     ]
-  },
+  }
+];
