@@ -21,7 +21,7 @@
       --accent: #f4f4f5;
     }
 
-    * {
+    *, *::before, *::after {
       box-sizing: border-box;
     }
 
@@ -372,7 +372,6 @@
     const WATCHLIST_KEY = 'cinevault_watchlist_v2';
     const CUSTOM_KEY = 'cinevault_custom_v2';
 
-    // Real catalog: Movies, Series, and Playable Public-Domain / Open-Source Classics
     const CATALOG = [
       // -------- REAL MOVIES --------
       {
@@ -729,400 +728,476 @@
     let searchQuery = '';
     let activeItemId = null;
 
-    function allItems() {
-      return [...CATALOG, ...customItems];
-    }
+    // DOM Elements
+    const heroSection = document.getElementById('heroSection');
+    const heroTrailerBtn = document.getElementById('heroTrailerBtn');
+    const heroWatchlistBtn = document.getElementById('heroWatchlistBtn');
+    const filteredSection = document.getElementById('filteredSection');
+    const filteredHeading = document.getElementById('filteredHeading');
+    const filteredGrid = document.getElementById('filteredGrid');
+    const emptyState = document.getElementById('emptyState');
+    const resetFilterBtn = document.getElementById('resetFilterBtn');
+
+    const sectionMovies = document.getElementById('sectionMovies');
+    const sectionSeries = document.getElementById('sectionSeries');
+    const sectionClassics = document.getElementById('sectionClassics');
+    const sectionCustom = document.getElementById('sectionCustom');
+
+    const moviesGrid = document.getElementById('moviesGrid');
+    const seriesGrid = document.getElementById('seriesGrid');
+    const classicsGrid = document.getElementById('classicsGrid');
+    const customGrid = document.getElementById('customGrid');
+
+    const searchInput = document.getElementById('searchInput');
+    const brandLink = document.getElementById('brandLink');
+    const watchlistCountDesktop = document.getElementById('watchlistCountDesktop');
+    const watchlistCountMobile = document.getElementById('watchlistCountMobile');
+
+    const playerModal = document.getElementById('playerModal');
+    const closePlayerBtn = document.getElementById('closePlayerBtn');
+    const mediaContainer = document.getElementById('mediaContainer');
+    const modalType = document.getElementById('modalType');
+    const modalYear = document.getElementById('modalYear');
+    const modalRuntime = document.getElementById('modalRuntime');
+    const modalTitle = document.getElementById('modalTitle');
+    const modalRating = document.getElementById('modalRating');
+    const modalSynopsis = document.getElementById('modalSynopsis');
+    const modalDirector = document.getElementById('modalDirector');
+    const modalCast = document.getElementById('modalCast');
+    const modalWatchlistBtn = document.getElementById('modalWatchlistBtn');
+    const modalDeleteBtn = document.getElementById('modalDeleteBtn');
+    const modalWhereWrap = document.getElementById('modalWhereWrap');
+    const modalWhereLinks = document.getElementById('modalWhereLinks');
+
+    const addModal = document.getElementById('addModal');
+    const openAddModalBtn = document.getElementById('openAddModalBtn');
+    const closeAddModalBtn = document.getElementById('closeAddModalBtn');
+    const cancelAddBtn = document.getElementById('cancelAddBtn');
+    const addUrlForm = document.getElementById('addUrlForm');
+    const toast = document.getElementById('toast');
 
     function saveWatchlist() {
       localStorage.setItem(WATCHLIST_KEY, JSON.stringify(watchlist));
-      updateWatchlistUI();
+      updateWatchlistCounts();
+      updateHeroWatchlistButton();
     }
 
     function saveCustomItems() {
       localStorage.setItem(CUSTOM_KEY, JSON.stringify(customItems));
     }
 
-    function isWatchlisted(id) {
+    function getAllItems() {
+      return [...CATALOG, ...customItems];
+    }
+
+    function findItemById(id) {
+      return getAllItems().find(item => item.id === id) || null;
+    }
+
+    function isInWatchlist(id) {
       return watchlist.includes(id);
     }
 
-    function showToast(msg) {
-      const el = document.getElementById('toast');
-      el.textContent = msg;
-      el.classList.remove('hidden');
-      clearTimeout(el._t);
-      el._t = setTimeout(() => el.classList.add('hidden'), 2200);
-    }
-
-    function updateWatchlistUI() {
-      document.getElementById('watchlistCountDesktop').textContent = `(${watchlist.length})`;
-      document.getElementById('watchlistCountMobile').textContent = `(${watchlist.length})`;
-      const heroSaved = isWatchlisted('dune-part-two');
-      document.getElementById('heroWatchlistBtn').textContent = heroSaved ? '✓ In Watchlist' : '+ Watchlist';
-    }
-
-    function parseVideoInput(rawUrl) {
-      const yt = rawUrl.match(/(?:youtube\.com\/watch\?v=|youtu\.be\/|youtube\.com\/embed\/)([A-Za-z0-9_-]{11})/);
-      if (yt) {
-        return { mediaType: 'youtube', youtubeId: yt[1] };
-      }
-      return { mediaType: 'mp4', mp4Url: rawUrl };
-    }
-
-    // Minimalist typography-driven 2:3 cinema poster card
-    function buildCard(item) {
-      const card = document.createElement('article');
-      card.className = 'poster-card group flex flex-col cursor-pointer overflow-hidden';
-
-      const saved = isWatchlisted(item.id);
-      const isDirect = item.mediaType === 'mp4';
-
-      card.innerHTML = `
-        <div
-          class="relative aspect-[2/3] w-full p-3.5 flex flex-col justify-between select-none"
-          style="background-color: ${item.posterTone || '#141418'}; border-bottom: 1px solid #222226;"
-        >
-          <!-- Top hairline meta -->
-          <div class="flex items-start justify-between gap-2 text-[10px] tracking-[0.14em] uppercase" style="color: ${item.posterAccent || '#a1a1aa'}">
-            <span>${item.type}</span>
-            <span>${item.year}</span>
-          </div>
-
-          <!-- Center restrained typographic title -->
-          <div class="my-auto py-2">
-            <div class="w-5 h-px mb-3 opacity-50" style="background-color: ${item.posterAccent || '#a1a1aa'}"></div>
-            <h3 class="text-[17px] sm:text-[18px] font-bold tracking-tight leading-[1.12] text-[#f4f4f5]">
-              ${item.title}
-            </h3>
-            <p class="text-[10px] uppercase tracking-[0.12em] mt-2 text-[#8e8e93] line-clamp-1">
-              ${item.director || ''}
-            </p>
-          </div>
-
-          <!-- Bottom code + quick watchlist toggle -->
-          <div class="flex items-center justify-between pt-2 border-t border-white/10">
-            <span class="text-[10px] font-medium tracking-[0.12em] text-[#8e8e93]">
-              ${isDirect ? 'PLAY MP4' : 'TRAILER'}
-            </span>
-            <button
-              type="button"
-              data-watch-id="${item.id}"
-              title="${saved ? 'Remove from Watchlist' : 'Add to Watchlist'}"
-              class="text-[11px] font-semibold px-1.5 py-0.5 border rounded-[2px] transition cursor-pointer ${
-                saved
-                  ? 'border-[#f4f4f5] bg-[#f4f4f5] text-[#0b0b0d]'
-                  : 'border-[#3f3f46] text-[#d4d4d8] hover:border-[#f4f4f5] hover:text-[#f4f4f5]'
-              }"
-            >${saved ? '✓' : '+'}</button>
-          </div>
-        </div>
-
-        <!-- Caption below poster -->
-        <div class="px-2.5 py-2 flex items-center justify-between gap-2 bg-[#121216]">
-          <span class="text-[12px] font-medium text-[#f4f4f5] truncate">${item.title}</span>
-          <span class="text-[11px] text-[#8e8e93] shrink-0">${item.year}</span>
-        </div>
-      `;
-
-      card.querySelector('[data-watch-id]').addEventListener('click', (e) => {
-        e.stopPropagation();
-        toggleWatchlist(item.id);
-      });
-
-      card.addEventListener('click', () => openModal(item));
-      return card;
-    }
-
     function toggleWatchlist(id) {
-      const idx = watchlist.indexOf(id);
-      if (idx > -1) {
-        watchlist.splice(idx, 1);
+      if (!id) return;
+      if (isInWatchlist(id)) {
+        watchlist = watchlist.filter(itemId => itemId !== id);
         showToast('Removed from Watchlist');
       } else {
         watchlist.push(id);
         showToast('Saved to Watchlist');
       }
       saveWatchlist();
-      render();
+      renderAll();
       if (activeItemId === id) {
-        updateModalWatchlistBtn(id);
+        updateModalWatchlistButton(id);
       }
     }
 
-    function updateModalWatchlistBtn(id) {
-      const btn = document.getElementById('modalWatchlistBtn');
-      const saved = isWatchlisted(id);
-      btn.textContent = saved ? '✓ In Watchlist' : '+ Watchlist';
-      btn.className = saved
-        ? 'btn-primary px-3.5 py-2 text-[12px] cursor-pointer'
-        : 'btn-secondary px-3.5 py-2 text-[12px] cursor-pointer';
+    function updateWatchlistCounts() {
+      const text = `(${watchlist.length})`;
+      watchlistCountDesktop.textContent = text;
+      watchlistCountMobile.textContent = text;
     }
 
-    function render() {
-      const q = searchQuery.trim().toLowerCase();
-      const hero = document.getElementById('heroSection');
-      const filteredSection = document.getElementById('filteredSection');
-      const filteredGrid = document.getElementById('filteredGrid');
-      const filteredHeading = document.getElementById('filteredHeading');
-      const emptyState = document.getElementById('emptyState');
-      const catalogSections = document.querySelectorAll('.catalog-section');
+    function updateHeroWatchlistButton() {
+      const saved = isInWatchlist('dune-part-two');
+      heroWatchlistBtn.textContent = saved ? 'In Watchlist' : '+ Watchlist';
+    }
 
-      const showFiltered = activeTab !== 'home' || q.length > 0;
+    function showToast(message) {
+      toast.textContent = message;
+      toast.classList.remove('hidden');
+      clearTimeout(showToast._timer);
+      showToast._timer = setTimeout(() => {
+        toast.classList.add('hidden');
+      }, 2000);
+    }
 
-      if (showFiltered) {
-        hero.classList.add('hidden');
-        catalogSections.forEach(s => s.classList.add('hidden'));
-        filteredSection.classList.remove('hidden');
+    function escapeHtml(str) {
+      return String(str || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
 
-        const results = allItems().filter(item => {
-          const matchQ =
-            !q ||
-            item.title.toLowerCase().includes(q) ||
-            (item.director || '').toLowerCase().includes(q) ||
-            (item.cast || '').toLowerCase().includes(q) ||
-            (item.synopsis || '').toLowerCase().includes(q);
-          if (!matchQ) return false;
-          if (activeTab === 'movies') return item.section === 'movies' || item.type === 'Movie';
-          if (activeTab === 'series') return item.section === 'series' || item.type === 'Series';
-          if (activeTab === 'classics') return item.section === 'classics' || item.type === 'Free Classic';
-          if (activeTab === 'watchlist') return isWatchlisted(item.id);
-          return true;
-        });
+    function parseYouTubeId(url) {
+      if (!url) return null;
+      const match = url.match(/(?:youtube\.com\/(?:watch\?v=|embed\/|shorts\/)|youtu\.be\/)([A-Za-z0-9_-]{11})/);
+      return match ? match[1] : null;
+    }
 
-        const titles = {
-          home: `Search: "${searchQuery.trim()}"`,
-          movies: 'Movies',
-          series: 'Series',
-          classics: 'Free Full-Length Classics',
-          watchlist: 'Watchlist'
-        };
-        filteredHeading.textContent = q ? `Search: "${searchQuery.trim()}"` : titles[activeTab];
+    function createPosterCard(item) {
+      const card = document.createElement('article');
+      card.className = 'poster-card flex flex-col cursor-pointer overflow-hidden group';
 
-        filteredGrid.innerHTML = '';
-        if (results.length === 0) {
-          emptyState.classList.remove('hidden');
-        } else {
-          emptyState.classList.add('hidden');
-          results.forEach(item => filteredGrid.appendChild(buildCard(item)));
-        }
-      } else {
-        hero.classList.remove('hidden');
-        filteredSection.classList.add('hidden');
-        document.getElementById('sectionMovies').classList.remove('hidden');
-        document.getElementById('sectionSeries').classList.remove('hidden');
-        document.getElementById('sectionClassics').classList.remove('hidden');
+      const bg = item.posterTone || '#141418';
+      const accent = item.posterAccent || '#d4d4d8';
+      const code = item.posterCode || (item.mediaType === 'mp4' ? 'MP4' : 'YT');
+      const saved = isInWatchlist(item.id);
+      const badgeLabel = item.mediaType === 'mp4' ? 'Play MP4' : (item.type === 'Series' ? 'Series' : 'Trailer');
 
-        const moviesGrid = document.getElementById('moviesGrid');
-        moviesGrid.innerHTML = '';
-        CATALOG.filter(i => i.section === 'movies').forEach(i => moviesGrid.appendChild(buildCard(i)));
+      card.innerHTML = `
+        <div class="relative aspect-[2/3] w-full p-4 flex flex-col justify-between border-b border-[#222226]" style="background-color: ${escapeHtml(bg)};">
+          <div class="flex items-center justify-between text-[10px] uppercase tracking-[0.14em] text-[#8e8e93]">
+            <span>${escapeHtml(code)}</span>
+            <span>${escapeHtml(String(item.year || ''))}</span>
+          </div>
 
-        const seriesGrid = document.getElementById('seriesGrid');
-        seriesGrid.innerHTML = '';
-        CATALOG.filter(i => i.section === 'series').forEach(i => seriesGrid.appendChild(buildCard(i)));
+          <div class="my-auto py-2">
+            <div class="w-6 h-[1px] mb-3 opacity-60" style="background-color: ${escapeHtml(accent)};"></div>
+            <h3 class="text-[15px] sm:text-[16px] font-semibold leading-snug tracking-tight clamp-2" style="color: ${escapeHtml(accent)};">
+              ${escapeHtml(item.title)}
+            </h3>
+            <p class="text-[11px] text-[#8e8e93] mt-1.5 truncate">
+              ${escapeHtml(item.director || item.type)}
+            </p>
+          </div>
 
-        const classicsGrid = document.getElementById('classicsGrid');
-        classicsGrid.innerHTML = '';
-        CATALOG.filter(i => i.section === 'classics').forEach(i => classicsGrid.appendChild(buildCard(i)));
+          <div class="flex items-center justify-between text-[10px] uppercase tracking-[0.12em] text-[#a1a1aa] pt-2 border-t border-white/10">
+            <span>${escapeHtml(badgeLabel)}</span>
+            <button
+              type="button"
+              data-watchlist-id="${escapeHtml(item.id)}"
+              class="watchlist-btn text-[11px] font-medium px-1.5 py-0.5 rounded-[2px] border transition cursor-pointer ${
+                saved
+                  ? 'border-[#f4f4f5]/50 text-[#f4f4f5] bg-white/10'
+                  : 'border-white/15 text-[#a1a1aa] hover:text-[#f4f4f5] hover:border-white/40'
+              }"
+            >
+              ${saved ? 'Saved' : '+ List'}
+            </button>
+          </div>
+        </div>
 
-        const sectionCustom = document.getElementById('sectionCustom');
-        const customGrid = document.getElementById('customGrid');
-        if (customItems.length > 0) {
-          sectionCustom.classList.remove('hidden');
-          customGrid.innerHTML = '';
-          customItems.forEach(i => customGrid.appendChild(buildCard(i)));
-        } else {
-          sectionCustom.classList.add('hidden');
-        }
-      }
+        <div class="p-3 bg-[#121216] flex items-center justify-between gap-2">
+          <span class="text-[12px] font-medium text-[#e4e4e7] truncate">${escapeHtml(item.title)}</span>
+          <span class="text-[11px] text-[#8e8e93] shrink-0 tabular-nums">${escapeHtml(item.rating || '')}</span>
+        </div>
+      `;
 
-      // Active nav state
+      const wlBtn = card.querySelector('.watchlist-btn');
+      wlBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        toggleWatchlist(item.id);
+      });
+
+      card.addEventListener('click', () => {
+        openPlayerModal(item.id);
+      });
+
+      return card;
+    }
+
+    function renderGrid(container, items) {
+      container.innerHTML = '';
+      items.forEach(item => container.appendChild(createPosterCard(item)));
+    }
+
+    function updateNavActiveState() {
       document.querySelectorAll('.nav-tab').forEach(btn => {
-        const isActive = btn.dataset.tab === activeTab;
-        btn.classList.toggle('text-[#f4f4f5]', isActive);
-        btn.classList.toggle('text-[#8e8e93]', !isActive);
+        const isCurrent = !searchQuery && btn.dataset.tab === activeTab;
+        btn.classList.toggle('text-[#f4f4f5]', isCurrent);
+        btn.classList.toggle('text-[#8e8e93]', !isCurrent);
       });
     }
 
-    function openModal(item) {
-      activeItemId = item.id;
-      const modal = document.getElementById('playerModal');
-      const media = document.getElementById('mediaContainer');
-      media.innerHTML = '';
+    function renderAll() {
+      updateWatchlistCounts();
+      updateHeroWatchlistButton();
+      updateNavActiveState();
 
-      if (item.mediaType === 'youtube') {
-        const iframe = document.createElement('iframe');
-        iframe.src = `https://www.youtube.com/embed/${item.youtubeId}?autoplay=1&rel=0&modestbranding=1`;
-        iframe.title = item.title;
-        iframe.className = 'w-full h-full border-0';
-        iframe.allow = 'accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share';
-        iframe.allowFullscreen = true;
-        media.appendChild(iframe);
+      const allItems = getAllItems();
+      const q = searchQuery.trim().toLowerCase();
+
+      // Custom section visibility on home
+      if (customItems.length > 0 && !q && activeTab === 'home') {
+        sectionCustom.classList.remove('hidden');
+        renderGrid(customGrid, customItems);
       } else {
+        sectionCustom.classList.add('hidden');
+      }
+
+      // Search or Tab Filtered view
+      if (q || activeTab !== 'home') {
+        heroSection.classList.add('hidden');
+        sectionMovies.classList.add('hidden');
+        sectionSeries.classList.add('hidden');
+        sectionClassics.classList.add('hidden');
+        sectionCustom.classList.add('hidden');
+        filteredSection.classList.remove('hidden');
+
+        let matches = allItems;
+        if (activeTab === 'movies') matches = allItems.filter(i => i.section === 'movies' || i.type === 'Movie');
+        if (activeTab === 'series') matches = allItems.filter(i => i.section === 'series' || i.type === 'Series');
+        if (activeTab === 'classics') matches = allItems.filter(i => i.section === 'classics' || i.type === 'Free Classic');
+        if (activeTab === 'watchlist') matches = allItems.filter(i => isInWatchlist(i.id));
+
+        if (q) {
+          matches = matches.filter(i =>
+            (i.title || '').toLowerCase().includes(q) ||
+            (i.director || '').toLowerCase().includes(q) ||
+            (i.cast || '').toLowerCase().includes(q) ||
+            (i.type || '').toLowerCase().includes(q)
+          );
+        }
+
+        if (q) {
+          filteredHeading.textContent = `Search: "${searchQuery.trim()}" (${matches.length})`;
+        } else {
+          const labels = {
+            movies: 'Movies',
+            series: 'Series',
+            classics: 'Free Full-Length Classics',
+            watchlist: 'Your Watchlist'
+          };
+          filteredHeading.textContent = labels[activeTab] || 'Results';
+        }
+
+        if (matches.length === 0) {
+          filteredGrid.classList.add('hidden');
+          emptyState.classList.remove('hidden');
+        } else {
+          emptyState.classList.add('hidden');
+          filteredGrid.classList.remove('hidden');
+          renderGrid(filteredGrid, matches);
+        }
+      } else {
+        filteredSection.classList.add('hidden');
+        heroSection.classList.remove('hidden');
+        sectionMovies.classList.remove('hidden');
+        sectionSeries.classList.remove('hidden');
+        sectionClassics.classList.remove('hidden');
+
+        renderGrid(moviesGrid, CATALOG.filter(i => i.section === 'movies'));
+        renderGrid(seriesGrid, CATALOG.filter(i => i.section === 'series'));
+        renderGrid(classicsGrid, CATALOG.filter(i => i.section === 'classics'));
+      }
+    }
+
+    function updateModalWatchlistButton(id) {
+      const saved = isInWatchlist(id);
+      modalWatchlistBtn.textContent = saved ? 'Remove from Watchlist' : '+ Add to Watchlist';
+    }
+
+    function openPlayerModal(id) {
+      const item = findItemById(id);
+      if (!item) return;
+
+      activeItemId = id;
+      modalType.textContent = item.type || 'Title';
+      modalYear.textContent = item.year || '';
+      modalRuntime.textContent = item.runtime || '';
+      modalTitle.textContent = item.title;
+      modalRating.textContent = item.rating ? `Rating: ${item.rating}` : '';
+      modalSynopsis.textContent = item.synopsis || 'No synopsis provided.';
+      modalDirector.textContent = item.director || '—';
+      modalCast.textContent = item.cast || '—';
+
+      updateModalWatchlistButton(id);
+
+      const isCustom = customItems.some(c => c.id === id);
+      modalDeleteBtn.classList.toggle('hidden', !isCustom);
+
+      // Where to watch links
+      if (Array.isArray(item.whereToWatch) && item.whereToWatch.length > 0) {
+        modalWhereWrap.classList.remove('hidden');
+        modalWhereLinks.innerHTML = '';
+        item.whereToWatch.forEach(platform => {
+          const link = document.createElement('a');
+          link.href = platform.url;
+          link.target = '_blank';
+          link.rel = 'noopener noreferrer';
+          link.className = 'btn-secondary px-3 py-1.5 text-[12px] inline-flex items-center gap-1.5';
+          link.innerHTML = `<span>${escapeHtml(platform.name)}</span><span class="text-[#8e8e93]">&#8599;</span>`;
+          modalWhereLinks.appendChild(link);
+        });
+      } else {
+        modalWhereWrap.classList.add('hidden');
+        modalWhereLinks.innerHTML = '';
+      }
+
+      // Render player
+      mediaContainer.innerHTML = '';
+      if (item.mediaType === 'mp4' && item.mp4Url) {
         const video = document.createElement('video');
         video.src = item.mp4Url;
         video.controls = true;
         video.autoplay = true;
         video.playsInline = true;
-        video.className = 'w-full h-full bg-black';
-        media.appendChild(video);
-      }
-
-      document.getElementById('modalType').textContent = item.type;
-      document.getElementById('modalYear').textContent = item.year;
-      document.getElementById('modalRuntime').textContent = item.runtime || 'Full Length';
-      document.getElementById('modalTitle').textContent = item.title;
-      document.getElementById('modalRating').textContent = item.rating ? `Rating: ${item.rating}` : '';
-      document.getElementById('modalSynopsis').textContent = item.synopsis || 'No synopsis available.';
-      document.getElementById('modalDirector').textContent = item.director || '—';
-      document.getElementById('modalCast').textContent = item.cast || '—';
-
-      const whereWrap = document.getElementById('modalWhereWrap');
-      const whereLinks = document.getElementById('modalWhereLinks');
-      if (item.whereToWatch && item.whereToWatch.length) {
-        whereWrap.classList.remove('hidden');
-        whereLinks.innerHTML = item.whereToWatch
-          .map(w => `<a href="${w.url}" target="_blank" rel="noopener noreferrer" class="btn-secondary px-3 py-1.5 text-[12px] inline-block">${w.name} ↗</a>`)
-          .join('');
+        video.className = 'w-full h-full object-contain bg-black';
+        mediaContainer.appendChild(video);
+      } else if (item.mediaType === 'youtube' && item.youtubeId) {
+        const iframe = document.createElement('iframe');
+        iframe.src = `https://www.youtube.com/embed/${encodeURIComponent(item.youtubeId)}?autoplay=1&rel=0&modestbranding=1`;
+        iframe.title = `${item.title} Trailer`;
+        iframe.className = 'w-full h-full border-0';
+        iframe.allow = 'accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share';
+        iframe.allowFullscreen = true;
+        mediaContainer.appendChild(iframe);
       } else {
-        whereWrap.classList.add('hidden');
+        mediaContainer.innerHTML = '<div class="w-full h-full flex items-center justify-center text-[13px] text-[#8e8e93]">No playable stream attached.</div>';
       }
 
-      updateModalWatchlistBtn(item.id);
-      const isCustom = customItems.some(c => c.id === item.id);
-      document.getElementById('modalDeleteBtn').classList.toggle('hidden', !isCustom);
-
-      modal.classList.remove('hidden');
-      modal.classList.add('flex');
+      playerModal.classList.remove('hidden');
+      playerModal.classList.add('flex');
       document.body.style.overflow = 'hidden';
     }
 
-    function closeModal() {
-      const modal = document.getElementById('playerModal');
-      document.getElementById('mediaContainer').innerHTML = '';
-      modal.classList.add('hidden');
-      modal.classList.remove('flex');
-      document.body.style.overflow = '';
+    function closePlayerModal() {
+      mediaContainer.innerHTML = '';
       activeItemId = null;
+      playerModal.classList.add('hidden');
+      playerModal.classList.remove('flex');
+      if (addModal.classList.contains('hidden')) {
+        document.body.style.overflow = '';
+      }
     }
 
     function openAddModal() {
-      const m = document.getElementById('addModal');
-      m.classList.remove('hidden');
-      m.classList.add('flex');
+      addModal.classList.remove('hidden');
+      addModal.classList.add('flex');
       document.body.style.overflow = 'hidden';
+      document.getElementById('inputTitle').focus();
     }
 
     function closeAddModal() {
-      const m = document.getElementById('addModal');
-      m.classList.add('hidden');
-      m.classList.remove('flex');
-      document.body.style.overflow = '';
+      addModal.classList.add('hidden');
+      addModal.classList.remove('flex');
+      if (playerModal.classList.contains('hidden')) {
+        document.body.style.overflow = '';
+      }
     }
 
-    // Events
+    // Event Listeners
     document.querySelectorAll('.nav-tab').forEach(btn => {
       btn.addEventListener('click', () => {
         activeTab = btn.dataset.tab;
-        render();
+        renderAll();
         window.scrollTo({ top: 0, behavior: 'smooth' });
       });
     });
 
-    document.getElementById('brandLink').addEventListener('click', (e) => {
+    brandLink.addEventListener('click', (e) => {
       e.preventDefault();
       activeTab = 'home';
       searchQuery = '';
-      document.getElementById('searchInput').value = '';
-      render();
+      searchInput.value = '';
+      renderAll();
       window.scrollTo({ top: 0, behavior: 'smooth' });
     });
 
-    document.getElementById('resetFilterBtn').addEventListener('click', () => {
+    searchInput.addEventListener('input', (e) => {
+      searchQuery = e.target.value;
+      renderAll();
+    });
+
+    resetFilterBtn.addEventListener('click', () => {
       activeTab = 'home';
       searchQuery = '';
-      document.getElementById('searchInput').value = '';
-      render();
+      searchInput.value = '';
+      renderAll();
     });
 
-    document.getElementById('searchInput').addEventListener('input', (e) => {
-      searchQuery = e.target.value;
-      render();
-    });
+    heroTrailerBtn.addEventListener('click', () => openPlayerModal('dune-part-two'));
+    heroWatchlistBtn.addEventListener('click', () => toggleWatchlist('dune-part-two'));
 
-    document.getElementById('heroTrailerBtn').addEventListener('click', () => openModal(CATALOG[0]));
-    document.getElementById('heroWatchlistBtn').addEventListener('click', () => toggleWatchlist('dune-part-two'));
-
-    document.getElementById('closePlayerBtn').addEventListener('click', closeModal);
-    document.getElementById('playerModal').addEventListener('click', (e) => {
-      if (e.target.id === 'playerModal') closeModal();
-    });
-    document.getElementById('modalWatchlistBtn').addEventListener('click', () => {
+    modalWatchlistBtn.addEventListener('click', () => {
       if (activeItemId) toggleWatchlist(activeItemId);
     });
-    document.getElementById('modalDeleteBtn').addEventListener('click', () => {
+
+    modalDeleteBtn.addEventListener('click', () => {
       if (!activeItemId) return;
-      customItems = customItems.filter(c => c.id !== activeItemId);
+      customItems = customItems.filter(item => item.id !== activeItemId);
       watchlist = watchlist.filter(id => id !== activeItemId);
       saveCustomItems();
       saveWatchlist();
-      closeModal();
-      render();
-      showToast('Removed custom URL');
+      closePlayerModal();
+      renderAll();
+      showToast('Removed from library');
     });
 
-    document.getElementById('openAddModalBtn').addEventListener('click', openAddModal);
-    document.getElementById('closeAddModalBtn').addEventListener('click', closeAddModal);
-    document.getElementById('cancelAddBtn').addEventListener('click', closeAddModal);
-    document.getElementById('addModal').addEventListener('click', (e) => {
-      if (e.target.id === 'addModal') closeAddModal();
+    closePlayerBtn.addEventListener('click', closePlayerModal);
+    playerModal.addEventListener('click', (e) => {
+      if (e.target === playerModal) closePlayerModal();
     });
 
-    document.getElementById('addUrlForm').addEventListener('submit', (e) => {
+    openAddModalBtn.addEventListener('click', openAddModal);
+    closeAddModalBtn.addEventListener('click', closeAddModal);
+    cancelAddBtn.addEventListener('click', closeAddModal);
+    addModal.addEventListener('click', (e) => {
+      if (e.target === addModal) closeAddModal();
+    });
+
+    addUrlForm.addEventListener('submit', (e) => {
       e.preventDefault();
       const title = document.getElementById('inputTitle').value.trim();
-      const url = document.getElementById('inputUrl').value.trim();
+      const rawUrl = document.getElementById('inputUrl').value.trim();
       const type = document.getElementById('inputType').value;
       const year = parseInt(document.getElementById('inputYear').value, 10) || 2026;
-      const synopsis = document.getElementById('inputSynopsis').value.trim() || 'Added to local library.';
-      const parsed = parseVideoInput(url);
+      const synopsis = document.getElementById('inputSynopsis').value.trim();
 
+      if (!title || !rawUrl) return;
+
+      const ytId = parseYouTubeId(rawUrl);
       const newItem = {
         id: 'custom-' + Date.now(),
-        section: type === 'Series' ? 'series' : type === 'Free Classic' ? 'classics' : 'movies',
+        section: 'custom',
         type,
         title,
         year,
-        runtime: parsed.mediaType === 'youtube' ? 'Trailer / Video' : 'MP4 Stream',
-        rating: '',
-        director: 'Local Library',
+        runtime: ytId ? 'YouTube' : 'Direct MP4',
+        rating: 'Custom',
+        director: 'User Added',
         cast: '—',
-        synopsis,
-        ...parsed,
-        posterTone: '#161618',
-        posterAccent: '#a1a1aa'
+        synopsis: synopsis || 'Added directly via URL.',
+        mediaType: ytId ? 'youtube' : 'mp4',
+        youtubeId: ytId || undefined,
+        mp4Url: ytId ? undefined : rawUrl,
+        posterTone: '#151519',
+        posterAccent: '#e4e4e7',
+        posterCode: ytId ? 'YT' : 'MP4'
       };
 
       customItems.unshift(newItem);
       saveCustomItems();
-      e.target.reset();
+      addUrlForm.reset();
+      document.getElementById('inputYear').value = '2026';
       closeAddModal();
-      activeTab = 'home';
-      searchQuery = '';
-      document.getElementById('searchInput').value = '';
-      render();
-      showToast(`Added "${title}"`);
+      renderAll();
+      showToast('Added to library');
     });
 
     document.addEventListener('keydown', (e) => {
       if (e.key === 'Escape') {
-        closeModal();
-        closeAddModal();
+        if (!playerModal.classList.contains('hidden')) closePlayerModal();
+        else if (!addModal.classList.contains('hidden')) closeAddModal();
       }
     });
 
     // Init
-    updateWatchlistUI();
-    render();
+    renderAll();
   </script>
 </body>
 </html>
