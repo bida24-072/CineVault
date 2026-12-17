@@ -1,10 +1,13 @@
 const WATCHLIST_KEY = 'cinevault_watchlist_v2';
 const CUSTOM_KEY = 'cinevault_custom_v2';
+const HISTORY_KEY = 'cinevault_history_v1';
+const MAX_HISTORY = 6;
 const CLASSIC_GENRES = ['All', 'Horror', 'Sci-Fi', 'Comedy', 'Classic TV', 'Animation'];
 
 // State
 let watchlist = JSON.parse(localStorage.getItem(WATCHLIST_KEY) || '[]');
 let customItems = JSON.parse(localStorage.getItem(CUSTOM_KEY) || '[]');
+let watchHistory = JSON.parse(localStorage.getItem(HISTORY_KEY) || '[]');
 let activeTab = 'home';
 let activeGenre = 'All';
 let searchQuery = '';
@@ -20,6 +23,10 @@ const genreFilters = document.getElementById('genreFilters');
 const filteredGrid = document.getElementById('filteredGrid');
 const emptyState = document.getElementById('emptyState');
 const resetFilterBtn = document.getElementById('resetFilterBtn');
+
+const sectionContinue = document.getElementById('sectionContinue');
+const continueGrid = document.getElementById('continueGrid');
+const clearHistoryBtn = document.getElementById('clearHistoryBtn');
 
 const sectionMovies = document.getElementById('sectionMovies');
 const sectionSeries = document.getElementById('sectionSeries');
@@ -69,6 +76,20 @@ function saveCustomItems() {
   localStorage.setItem(CUSTOM_KEY, JSON.stringify(customItems));
 }
 
+function saveWatchHistory() {
+  localStorage.setItem(HISTORY_KEY, JSON.stringify(watchHistory));
+}
+
+function recordWatched(id) {
+  if (!id) return;
+  watchHistory = [id, ...watchHistory.filter(itemId => itemId !== id)].slice(0, MAX_HISTORY);
+  saveWatchHistory();
+}
+
+function getContinueItems() {
+  return watchHistory.map(id => findItemById(id)).filter(Boolean);
+}
+
 function getAllItems() {
   return [...CATALOG, ...customItems];
 }
@@ -99,16 +120,18 @@ function toggleWatchlist(id) {
 
 function updateWatchlistCounts() {
   const text = `(${watchlist.length})`;
-  watchlistCountDesktop.textContent = text;
-  watchlistCountMobile.textContent = text;
+  if (watchlistCountDesktop) watchlistCountDesktop.textContent = text;
+  if (watchlistCountMobile) watchlistCountMobile.textContent = text;
 }
 
 function updateHeroWatchlistButton() {
+  if (!heroWatchlistBtn) return;
   const saved = isInWatchlist('dune-part-two');
   heroWatchlistBtn.textContent = saved ? 'In Watchlist' : '+ Watchlist';
 }
 
 function showToast(message) {
+  if (!toast) return;
   toast.textContent = message;
   toast.classList.remove('hidden');
   clearTimeout(showToast._timer);
@@ -206,10 +229,12 @@ function createPosterCard(item) {
   `;
 
   const wlBtn = card.querySelector('.watchlist-btn');
-  wlBtn.addEventListener('click', (e) => {
-    e.stopPropagation();
-    toggleWatchlist(item.id);
-  });
+  if (wlBtn) {
+    wlBtn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      toggleWatchlist(item.id);
+    });
+  }
 
   card.addEventListener('click', () => {
     openPlayerModal(item.id);
@@ -219,6 +244,7 @@ function createPosterCard(item) {
 }
 
 function renderGrid(container, items) {
+  if (!container) return;
   container.innerHTML = '';
   items.forEach(item => container.appendChild(createPosterCard(item)));
 }
@@ -240,19 +266,20 @@ function renderAll() {
   const q = searchQuery.trim().toLowerCase();
 
   if (customItems.length > 0 && !q && activeTab === 'home') {
-    sectionCustom.classList.remove('hidden');
+    sectionCustom?.classList.remove('hidden');
     renderGrid(customGrid, customItems);
   } else {
-    sectionCustom.classList.add('hidden');
+    sectionCustom?.classList.add('hidden');
   }
 
   if (q || activeTab !== 'home') {
-    heroSection.classList.add('hidden');
-    sectionMovies.classList.add('hidden');
-    sectionSeries.classList.add('hidden');
-    sectionClassics.classList.add('hidden');
-    sectionCustom.classList.add('hidden');
-    filteredSection.classList.remove('hidden');
+    heroSection?.classList.add('hidden');
+    sectionContinue?.classList.add('hidden');
+    sectionMovies?.classList.add('hidden');
+    sectionSeries?.classList.add('hidden');
+    sectionClassics?.classList.add('hidden');
+    sectionCustom?.classList.add('hidden');
+    filteredSection?.classList.remove('hidden');
 
     let matches = allItems;
     if (activeTab === 'movies') matches = allItems.filter(i => i.section === 'movies' || i.type === 'Movie');
@@ -279,40 +306,51 @@ function renderAll() {
         (i.title || '').toLowerCase().includes(q) ||
         (i.director || '').toLowerCase().includes(q) ||
         (i.cast || '').toLowerCase().includes(q) ||
-        (i.type || '').toLowerCase().includes(q)
+        (i.type || '').toLowerCase().includes(q) ||
+        (i.genre || '').toLowerCase().includes(q)
       );
     }
 
-    if (q) {
-      filteredHeading.textContent = `Search: "${searchQuery.trim()}" (${matches.length})`;
-    } else {
-      const labels = {
-        movies: 'Movies',
-        series: 'Series',
-        classics: 'Free Full-Length Classics & Archive',
-        watchlist: 'Your Watchlist'
-      };
-      filteredHeading.textContent = labels[activeTab] || 'Results';
+    if (filteredHeading) {
+      if (q) {
+        filteredHeading.textContent = `Search: "${searchQuery.trim()}" (${matches.length})`;
+      } else {
+        const labels = {
+          movies: 'Movies',
+          series: 'Series',
+          classics: 'Free Full-Length Classics & Archive',
+          watchlist: 'Your Watchlist'
+        };
+        filteredHeading.textContent = labels[activeTab] || 'Results';
+      }
     }
 
     if (matches.length === 0) {
-      filteredGrid.classList.add('hidden');
-      emptyState.classList.remove('hidden');
+      filteredGrid?.classList.add('hidden');
+      emptyState?.classList.remove('hidden');
     } else {
-      emptyState.classList.add('hidden');
-      filteredGrid.classList.remove('hidden');
+      emptyState?.classList.add('hidden');
+      filteredGrid?.classList.remove('hidden');
       renderGrid(filteredGrid, matches);
     }
   } else {
-    filteredSection.classList.add('hidden');
+    filteredSection?.classList.add('hidden');
     if (genreFilters) {
       genreFilters.classList.add('hidden');
       genreFilters.classList.remove('flex');
     }
-    heroSection.classList.remove('hidden');
-    sectionMovies.classList.remove('hidden');
-    sectionSeries.classList.remove('hidden');
-    sectionClassics.classList.remove('hidden');
+    heroSection?.classList.remove('hidden');
+    sectionMovies?.classList.remove('hidden');
+    sectionSeries?.classList.remove('hidden');
+    sectionClassics?.classList.remove('hidden');
+
+    const continueItems = getContinueItems();
+    if (continueItems.length > 0 && sectionContinue) {
+      sectionContinue.classList.remove('hidden');
+      renderGrid(continueGrid, continueItems);
+    } else {
+      sectionContinue?.classList.add('hidden');
+    }
 
     renderGrid(moviesGrid, CATALOG.filter(i => i.section === 'movies'));
     renderGrid(seriesGrid, CATALOG.filter(i => i.section === 'series'));
@@ -321,6 +359,7 @@ function renderAll() {
 }
 
 function updateModalWatchlistButton(id) {
+  if (!modalWatchlistBtn) return;
   const saved = isInWatchlist(id);
   modalWatchlistBtn.textContent = saved ? 'Remove from Watchlist' : '+ Add to Watchlist';
 }
@@ -330,6 +369,8 @@ function openPlayerModal(id) {
   if (!item) return;
 
   activeItemId = id;
+  recordWatched(id);
+
   modalType.textContent = item.type || 'Title';
   modalYear.textContent = item.year || '';
   modalRuntime.textContent = item.runtime || '';
@@ -342,7 +383,7 @@ function openPlayerModal(id) {
   updateModalWatchlistButton(id);
 
   const isCustom = customItems.some(c => c.id === id);
-  modalDeleteBtn.classList.toggle('hidden', !isCustom);
+  modalDeleteBtn?.classList.toggle('hidden', !isCustom);
 
   if (Array.isArray(item.whereToWatch) && item.whereToWatch.length > 0) {
     modalWhereWrap.classList.remove('hidden');
@@ -403,13 +444,14 @@ function closePlayerModal() {
   if (addModal.classList.contains('hidden')) {
     document.body.style.overflow = '';
   }
+  renderAll();
 }
 
 function openAddModal() {
   addModal.classList.remove('hidden');
   addModal.classList.add('flex');
   document.body.style.overflow = 'hidden';
-  document.getElementById('inputTitle').focus();
+  document.getElementById('inputTitle')?.focus();
 }
 
 function closeAddModal() {
@@ -429,60 +471,69 @@ document.querySelectorAll('.nav-tab').forEach(btn => {
   });
 });
 
-brandLink.addEventListener('click', (e) => {
+brandLink?.addEventListener('click', (e) => {
   e.preventDefault();
   activeTab = 'home';
   activeGenre = 'All';
   searchQuery = '';
-  searchInput.value = '';
+  if (searchInput) searchInput.value = '';
   renderAll();
   window.scrollTo({ top: 0, behavior: 'smooth' });
 });
 
-searchInput.addEventListener('input', (e) => {
+searchInput?.addEventListener('input', (e) => {
   searchQuery = e.target.value;
   renderAll();
 });
 
-resetFilterBtn.addEventListener('click', () => {
+resetFilterBtn?.addEventListener('click', () => {
   activeTab = 'home';
   activeGenre = 'All';
   searchQuery = '';
-  searchInput.value = '';
+  if (searchInput) searchInput.value = '';
   renderAll();
 });
 
-heroTrailerBtn.addEventListener('click', () => openPlayerModal('dune-part-two'));
-heroWatchlistBtn.addEventListener('click', () => toggleWatchlist('dune-part-two'));
+clearHistoryBtn?.addEventListener('click', () => {
+  watchHistory = [];
+  saveWatchHistory();
+  renderAll();
+  showToast('Watch history cleared');
+});
 
-modalWatchlistBtn.addEventListener('click', () => {
+heroTrailerBtn?.addEventListener('click', () => openPlayerModal('dune-part-two'));
+heroWatchlistBtn?.addEventListener('click', () => toggleWatchlist('dune-part-two'));
+
+modalWatchlistBtn?.addEventListener('click', () => {
   if (activeItemId) toggleWatchlist(activeItemId);
 });
 
-modalDeleteBtn.addEventListener('click', () => {
+modalDeleteBtn?.addEventListener('click', () => {
   if (!activeItemId) return;
   customItems = customItems.filter(item => item.id !== activeItemId);
   watchlist = watchlist.filter(id => id !== activeItemId);
+  watchHistory = watchHistory.filter(id => id !== activeItemId);
   saveCustomItems();
   saveWatchlist();
+  saveWatchHistory();
   closePlayerModal();
   renderAll();
   showToast('Removed from library');
 });
 
-closePlayerBtn.addEventListener('click', closePlayerModal);
-playerModal.addEventListener('click', (e) => {
+closePlayerBtn?.addEventListener('click', closePlayerModal);
+playerModal?.addEventListener('click', (e) => {
   if (e.target === playerModal) closePlayerModal();
 });
 
-openAddModalBtn.addEventListener('click', openAddModal);
-closeAddModalBtn.addEventListener('click', closeAddModal);
-cancelAddBtn.addEventListener('click', closeAddModal);
-addModal.addEventListener('click', (e) => {
+openAddModalBtn?.addEventListener('click', openAddModal);
+closeAddModalBtn?.addEventListener('click', closeAddModal);
+cancelAddBtn?.addEventListener('click', closeAddModal);
+addModal?.addEventListener('click', (e) => {
   if (e.target === addModal) closeAddModal();
 });
 
-addUrlForm.addEventListener('submit', (e) => {
+addUrlForm?.addEventListener('submit', (e) => {
   e.preventDefault();
   const title = document.getElementById('inputTitle').value.trim();
   const rawUrl = document.getElementById('inputUrl').value.trim();
@@ -523,8 +574,8 @@ addUrlForm.addEventListener('submit', (e) => {
 
 document.addEventListener('keydown', (e) => {
   if (e.key === 'Escape') {
-    if (!playerModal.classList.contains('hidden')) closePlayerModal();
-    else if (!addModal.classList.contains('hidden')) closeAddModal();
+    if (playerModal && !playerModal.classList.contains('hidden')) closePlayerModal();
+    else if (addModal && !addModal.classList.contains('hidden')) closeAddModal();
   }
 });
 
